@@ -1027,16 +1027,16 @@ export default function App() {
                       </TouchableOpacity>
                       <LiquidGlassCard themeMode={themeMode} style={styles.invSummaryCard}>
                         <View style={styles.invSummaryRow}>
-                          <View>
+                          <View style={{ width: '100%' }}>
                             <Text style={[styles.invTotalLabel, { color: theme.textSecondary }]}>
                               Предметов на складе: {inventory.length}
                             </Text>
-                            <Text style={[styles.invTotalValue, { color: theme.textPrimary }]}>
+                            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.invTotalValue, { color: theme.textPrimary }]}>
                               ${totalInventoryValue.toFixed(2)}
                             </Text>
                           </View>
 
-                          <View style={{ flexDirection: 'row', gap: 6 }}>
+                          <View style={styles.invActions}>
                             <TouchableOpacity
                               style={[styles.invActionBtn, { backgroundColor: theme.surfaceBg }]}
                               onPress={handleSellAllCheap}
@@ -1441,51 +1441,6 @@ export default function App() {
                   {/* ==================== TAB 5: PROFILE ==================== */}
                   {activeTab === 'profile' && (
                     <View>
-                      <LiquidGlassCard themeMode={themeMode} style={styles.profileCard}>
-                        <Text style={[styles.pageHeading, { color: theme.textPrimary }]}>Витрина скинов</Text>
-                        {showcase.length === 0 && <Text style={{ color: theme.textSecondary }}>Выбери до четырёх предметов со склада.</Text>}
-                        {showcase.map((item, index) => (
-                          <View key={item.instanceId} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 6 }}>
-                            <CatalogImage image={item.image} label={item.name} style={{ width: 92, height: 62 }} resizeMode="contain" />
-                            <View style={{ flex: 1 }}>
-                              <Text style={{ color: theme.textPrimary, fontWeight: '700' }}>{item.name}</Text>
-                              <Text style={{ color: theme.textSecondary }}>{[item.wearName, new Date(item.obtainedAt).toLocaleDateString('ru-RU')].filter(Boolean).join(' · ')}</Text>
-                            </View>
-                            {showcaseEditing && index > 0 && (
-                              <TouchableOpacity accessibilityLabel="Поднять предмет в витрине" onPress={() => updateExtras((current) => {
-                                const ids = showcase.map(({ instanceId }) => instanceId);
-                                [ids[index - 1], ids[index]] = [ids[index], ids[index - 1]];
-                                return { ...current, showcase: ids };
-                              })}>
-                                <Text style={{ color: theme.accent, padding: 8 }}>↑</Text>
-                              </TouchableOpacity>
-                            )}
-                          </View>
-                        ))}
-                        <TouchableOpacity onPress={() => setShowcaseEditing((editing) => !editing)} style={{ paddingVertical: 10 }}>
-                          <Text style={{ color: theme.accent }}>{showcaseEditing ? 'Готово' : 'Настроить витрину'}</Text>
-                        </TouchableOpacity>
-                        {showcaseEditing && (
-                          <ScrollView horizontal showsHorizontalScrollIndicator>
-                            {inventory.map((item) => {
-                              const pinned = showcase.some(({ instanceId }) => instanceId === item.instanceId);
-                              return (
-                                <TouchableOpacity key={item.instanceId} accessibilityState={{ selected: pinned }}
-                                  disabled={!pinned && showcase.length >= 4}
-                                  onPress={() => updateExtras((current) => {
-                                    const ids = current.showcase.filter((id) => inventory.some(({ instanceId }) => instanceId === id));
-                                    return { ...current, showcase: ids.includes(item.instanceId) ? ids.filter((id) => id !== item.instanceId) : [...ids, item.instanceId].slice(0, 4) };
-                                  })}
-                                  style={{ width: 104, padding: 8, marginRight: 6, borderWidth: 1, borderRadius: 8, borderColor: pinned ? theme.accent : theme.cardBorder }}>
-                                  <CatalogImage image={item.image} label={item.name} style={{ width: 82, height: 54 }} resizeMode="contain" />
-                                  <Text numberOfLines={2} style={{ color: theme.textPrimary }}>{item.name}</Text>
-                                  <Text style={{ color: theme.textSecondary }}>{pinned ? 'Убрать' : 'Выбрать'}</Text>
-                                </TouchableOpacity>
-                              );
-                            })}
-                          </ScrollView>
-                        )}
-                      </LiquidGlassCard>
                       {/* CS2 Rank & Premier Rating Card */}
                       <LiquidGlassCard themeMode={themeMode} style={styles.profileCard}>
                         <View style={styles.profileTopRow}>
@@ -1571,9 +1526,9 @@ export default function App() {
                             allowFontScaling={false}
                             style={[styles.avatarPickerTitle, { color: theme.textSecondary }]}
                           >
-                            Выберите агента CS2 (Оригинальные модели):
+                            Выбор агента
                           </Text>
-                          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.avatarScroll}>
+                          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.avatarScroll} contentContainerStyle={{ gap: 8 }}>
                             {CS2_AVATARS.map((av) => {
                               const active = selectedAvatarId === av.id;
                               return (
@@ -1586,7 +1541,7 @@ export default function App() {
                                   style={[
                                     styles.avatarPickerItem,
                                     { backgroundColor: theme.surfaceBg },
-                                    active && { borderColor: av.color, borderWidth: 2 },
+                                    active && { borderColor: av.color },
                                   ]}
                                 >
                                   <CatalogImage
@@ -1713,6 +1668,51 @@ export default function App() {
                         </TouchableOpacity>
                       </LiquidGlassCard>
 
+                      <LiquidGlassCard themeMode={themeMode} style={styles.profileCard}>
+                        <Text style={[styles.profileSectionTitle, { color: theme.textPrimary }]}>Витрина скинов</Text>
+                        {showcase.length === 0 && <Text style={{ color: theme.textSecondary }}>Выбери до четырёх предметов со склада.</Text>}
+                        {showcase.map((item, index) => (
+                          <View key={item.instanceId} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 6 }}>
+                            <CatalogImage image={item.image} label={item.name} style={{ width: 92, height: 62 }} resizeMode="contain" />
+                            <View style={{ flex: 1 }}>
+                              <Text style={{ color: theme.textPrimary, fontWeight: '700' }}>{item.name}</Text>
+                              <Text style={{ color: theme.textSecondary }}>{[item.wearName, new Date(item.obtainedAt).toLocaleDateString('ru-RU')].filter(Boolean).join(' · ')}</Text>
+                            </View>
+                            {showcaseEditing && index > 0 && (
+                              <TouchableOpacity accessibilityLabel="Поднять предмет в витрине" onPress={() => updateExtras((current) => {
+                                const ids = showcase.map(({ instanceId }) => instanceId);
+                                [ids[index - 1], ids[index]] = [ids[index], ids[index - 1]];
+                                return { ...current, showcase: ids };
+                              })}>
+                                <Text style={{ color: theme.accent, padding: 8 }}>↑</Text>
+                              </TouchableOpacity>
+                            )}
+                          </View>
+                        ))}
+                        <TouchableOpacity onPress={() => setShowcaseEditing((editing) => !editing)} style={{ paddingVertical: 10 }}>
+                          <Text style={{ color: theme.accent }}>{showcaseEditing ? 'Готово' : 'Настроить витрину'}</Text>
+                        </TouchableOpacity>
+                        {showcaseEditing && (
+                          <ScrollView horizontal showsHorizontalScrollIndicator>
+                            {inventory.map((item) => {
+                              const pinned = showcase.some(({ instanceId }) => instanceId === item.instanceId);
+                              return (
+                                <TouchableOpacity key={item.instanceId} accessibilityState={{ selected: pinned }}
+                                  disabled={!pinned && showcase.length >= 4}
+                                  onPress={() => updateExtras((current) => {
+                                    const ids = current.showcase.filter((id) => inventory.some(({ instanceId }) => instanceId === id));
+                                    return { ...current, showcase: ids.includes(item.instanceId) ? ids.filter((id) => id !== item.instanceId) : [...ids, item.instanceId].slice(0, 4) };
+                                  })}
+                                  style={{ width: 104, padding: 8, marginRight: 6, borderWidth: 1, borderRadius: 8, borderColor: pinned ? theme.accent : theme.cardBorder }}>
+                                  <CatalogImage image={item.image} label={item.name} style={{ width: 82, height: 54 }} resizeMode="contain" />
+                                  <Text numberOfLines={2} style={{ color: theme.textPrimary }}>{item.name}</Text>
+                                  <Text style={{ color: theme.textSecondary }}>{pinned ? 'Убрать' : 'Выбрать'}</Text>
+                                </TouchableOpacity>
+                              );
+                            })}
+                          </ScrollView>
+                        )}
+                      </LiquidGlassCard>
                       <LeaderboardSection
                         playerNickname={user.nickname}
                         playerElo={eloRating}
@@ -2110,7 +2110,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   mainContentWrap: { flex: 1, paddingHorizontal: 18, paddingTop: 10 },
-  pageHeading: { fontSize: 34, lineHeight: 41, letterSpacing: -1.4, fontWeight: '800', marginTop: 8, marginBottom: 18 },
+  pageHeading: { fontSize: 27, lineHeight: 34, letterSpacing: -0.4, fontWeight: '700', marginTop: 8, marginBottom: 18 },
   catalogTabsRow: { marginBottom: 14 },
   catChip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 22, borderWidth: 1, marginRight: 8 },
   catChipText: { fontWeight: '700', fontSize: 12 },
@@ -2143,20 +2143,26 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   invSummaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    gap: 12,
   },
+  invActions: { flexDirection: 'row', gap: 8 },
   invTotalLabel: {
     fontSize: 10,
     fontWeight: '700',
   },
+  profileSectionTitle: { fontSize: 20, lineHeight: 26, fontWeight: '700', marginBottom: 10 },
   invTotalValue: {
+    fontVariant: ['tabular-nums'],
+    lineHeight: 31,
     fontSize: 24,
     fontWeight: '900',
     marginTop: 2,
   },
   invActionBtn: {
+    flex: 1,
+    minHeight: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: 8,
@@ -2442,9 +2448,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     marginBottom: 8,
   },
-  avatarScroll: {
-    flexDirection: 'row',
-  },
+  avatarScroll: { flexGrow: 0 },
   avatarPickerItem: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -2452,10 +2456,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 12,
-    marginRight: 10,
     borderWidth: 1,
     borderColor: 'transparent',
-    minWidth: 165,
+    width: 174,
+    height: 60,
   },
   avatarPickerImg: {
     width: 36,

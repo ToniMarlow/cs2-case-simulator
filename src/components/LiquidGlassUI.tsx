@@ -241,7 +241,7 @@ export const SkinCard: React.FC<SkinCardProps> = memo(
                 {Math.abs(item.marketTrend.trendPct)}%
               </Text>
             )}
-            <Text style={[styles.priceTag, { color: theme.accent }]}>${price.toFixed(2)}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.priceTag, { color: theme.accent }]}>${price.toFixed(2)}</Text>
           </View>
         </View>
 
@@ -291,7 +291,7 @@ export const SkinCard: React.FC<SkinCardProps> = memo(
             ]}
             onPress={onAction}
           >
-            <Text style={[styles.sellBtnText, { color: theme.textPrimary }]}>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.sellBtnText, { color: theme.textPrimary }]}>
               {actionLabel}
             </Text>
           </TouchableOpacity>
@@ -743,7 +743,7 @@ const styles = StyleSheet.create({
     padding: 8,
     marginBottom: 4,
   },
-  skinCardFullWidth: { width: '100%' },
+  skinCardFullWidth: { width: '100%', flex: 1 },
   selectedBorder: {
     borderWidth: 2,
     borderColor: '#16A34A',
@@ -754,6 +754,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   badgesLeft: {
+    flexShrink: 1,
+    flexWrap: 'wrap',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
@@ -778,6 +780,8 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   priceTag: {
+    fontVariant: ['tabular-nums'],
+    flexShrink: 1,
     color: '#16A34A',
     fontWeight: '800',
     fontSize: 11,

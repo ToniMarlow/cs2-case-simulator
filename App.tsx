@@ -112,6 +112,7 @@ function Simulator() {
   const [balance, setBalance] = useState<number>(25.0);
   const [qaCreditsClaimed, setQaCreditsClaimed] = useState(false);
   const [extrasByProfile, setExtrasByProfile] = useState<Record<string, ProfileExtras>>({});
+  const [showBalanceHistory, setShowBalanceHistory] = useState(false);
   const [showcaseEditing, setShowcaseEditing] = useState(false);
   const [inventory, setInventoryState] = useState<InventoryItem[]>([]);
   const [showCollections, setShowCollections] = useState(false);
@@ -1624,18 +1625,44 @@ function Simulator() {
                           ))}
                         </View>
 
-                        <Text style={[styles.dailyCareTitle, { color: theme.textPrimary }]}>Предметы на складе по редкости</Text>
-                        {Object.entries(RARITIES).map(([key, rarity]) => (
-                          <Text key={key} style={{ color: theme.textSecondary }}>
-                            {rarity.name} · {inventory.filter((item) => item.rarity === key).length}
-                          </Text>
-                        ))}
-                        <Text style={[styles.dailyCareTitle, { color: theme.textPrimary, marginTop: 12 }]}>Последние изменения баланса</Text>
-                        {(extras.balanceLog ?? []).slice(0, 10).map(({ date, delta, balance: amount }, index) => (
-                          <Text key={date + '-' + index} style={{ color: theme.textSecondary }}>
-                            {new Date(date).toLocaleString('ru-RU')} · {delta > 0 ? '+' : ''}{delta.toFixed(2)} · остаток {amount.toFixed(2)}
-                          </Text>
-                        ))}
+                        <View style={[styles.profileStatsPanel, { backgroundColor: theme.surfaceBg }]}>
+                          <Text style={[styles.profileSectionTitle, { color: theme.textPrimary }]}>Редкость на складе</Text>
+                          {Object.entries(RARITIES).map(([key, rarity]) => (
+                            <View key={key} style={styles.profileStatsRow}>
+                              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: rarity.color }} />
+                              <Text style={[styles.profileStatsCaption, { color: theme.textSecondary }]}>{rarity.name}</Text>
+                              <Text style={[styles.profileStatsNumber, { color: theme.textPrimary }]}>
+                                {inventory.filter((item) => item.rarity === key).length}
+                              </Text>
+                            </View>
+                          ))}
+                        </View>
+                        <View style={[styles.profileStatsPanel, { backgroundColor: theme.surfaceBg }]}>
+                          <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: showBalanceHistory }}
+                            onPress={() => setShowBalanceHistory((visible) => !visible)} style={styles.profileStatsRow}>
+                            <Text style={[styles.profileHistoryTitle, { color: theme.textPrimary }]}>История баланса</Text>
+                            <Ionicons name={showBalanceHistory ? 'chevron-up' : 'chevron-down'} size={18} color={theme.textSecondary} />
+                          </TouchableOpacity>
+                          {showBalanceHistory && (extras.balanceLog ?? []).length === 0 && (
+                            <Text style={{ color: theme.textSecondary }}>Записей пока нет</Text>
+                          )}
+                          {showBalanceHistory && (extras.balanceLog ?? []).slice(0, 10).map(({ date, delta, balance: amount }, index) => (
+                            <View key={date + '-' + index} style={[styles.profileStatsRow, styles.profileHistoryEntry, { borderColor: theme.cardBorder }]}>
+                              <View style={{ flex: 1, minWidth: 0 }}>
+                                <Text style={{ color: theme.textPrimary, fontSize: 13 }}>{delta > 0 ? 'Поступление' : 'Списание'}</Text>
+                                <Text style={{ color: theme.textSecondary, fontSize: 11 }}>{new Date(date).toLocaleString('ru-RU')}</Text>
+                              </View>
+                              <View style={{ alignItems: 'flex-end', maxWidth: '56%' }}>
+                                <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.profileStatsNumber, { color: delta > 0 ? theme.accent : theme.textPrimary }]}>
+                                  {delta > 0 ? '+' : '−'}{Math.abs(delta).toFixed(2)}
+                                </Text>
+                                <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: theme.textSecondary, fontSize: 11 }}>
+                                  Баланс {amount.toFixed(2)}
+                                </Text>
+                              </View>
+                            </View>
+                          ))}
+                        </View>
                         <Text style={[styles.dailyCareTitle, { color: theme.textPrimary, marginTop: 12 }]}>Битвы по правилам</Text>
                         {([['normal', 'Обычный'], ['clutch', 'Клатч'], ['reverse', 'Реверс'], ['terminal', 'Терминал'], ['shared', 'Общий']] as const).map(([mode, label]) => {
                           const matches = extras.history.filter((record) => record.mode === mode);
@@ -2150,6 +2177,12 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '700',
   },
+  profileStatsPanel: { borderRadius: 14, padding: 14, marginTop: 12, gap: 6 },
+  profileStatsRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 30 },
+  profileStatsCaption: { flex: 1, fontSize: 13 },
+  profileStatsNumber: { fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  profileHistoryTitle: { flex: 1, fontSize: 15, fontWeight: '700' },
+  profileHistoryEntry: { borderTopWidth: StyleSheet.hairlineWidth, paddingVertical: 8 },
   profileSectionTitle: { fontSize: 20, lineHeight: 26, fontWeight: '700', marginBottom: 10 },
   invTotalValue: {
     fontVariant: ['tabular-nums'],

@@ -2,7 +2,7 @@
   "expo": {
     "name": "CS2 Case Simulator",
     "slug": "cs2-case-simulator",
-    "version": "2.2.0",
+    "version": "2.3.3",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "icon": "./assets/icon.png",
@@ -20,7 +20,16 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#E9EFE8"
       },
-      "package": "com.cs2casesimulator.app"
+      "package": "com.cs2casesimulator.app",
+      "runtimeVersion": "qa-sdk51-updates-1"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "358f4862-6fd1-4582-9aa4-694f4088f76f"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/358f4862-6fd1-4582-9aa4-694f4088f76f"
     }
   }
 }

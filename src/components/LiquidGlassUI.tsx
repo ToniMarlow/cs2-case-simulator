@@ -179,11 +179,12 @@ interface SkinCardProps {
   actionLabel?: string;
   onAction?: () => void;
   compact?: boolean;
+  fillColumn?: boolean;
   themeMode?: ThemeMode;
 }
 
 export const SkinCard: React.FC<SkinCardProps> = memo(
-  ({ item, onPress, selected, actionLabel, onAction, compact, themeMode = 'obsidian' }) => {
+  ({ item, onPress, selected, actionLabel, onAction, compact, fillColumn, themeMode = 'obsidian' }) => {
     const rarityInfo = RARITIES[item.rarity as RarityKey] || RARITIES.milspec;
     const isInstance = 'instanceId' in item;
     const price = isInstance ? item.price : item.basePrice;
@@ -196,6 +197,7 @@ export const SkinCard: React.FC<SkinCardProps> = memo(
         style={[
           styles.skinCard,
           compact && styles.skinCardCompact,
+          fillColumn && styles.skinCardFullWidth,
           {
             backgroundColor: theme.skinCardBg,
             borderColor: selected ? '#16A34A' : theme.cardBorder,
@@ -454,6 +456,9 @@ export const InspectSkinModal: React.FC<InspectSkinModalProps> = memo(
               </View>
             )}
 
+            {item.sourceLabel && (
+              <Text style={[styles.inspectMetaText, { color: theme.textSecondary }]}>Получен из: {item.sourceLabel}</Text>
+            )}
             {/* Live Steam Market Trends (Feature 5) */}
             <View style={[styles.inspectSectionBox, { backgroundColor: theme.surfaceBg }]}>
               <View style={styles.inspectRowBetween}>
@@ -738,6 +743,7 @@ const styles = StyleSheet.create({
     padding: 8,
     marginBottom: 4,
   },
+  skinCardFullWidth: { width: '100%' },
   selectedBorder: {
     borderWidth: 2,
     borderColor: '#16A34A',

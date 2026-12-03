@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,7 +16,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { InventoryItem, RARITIES, RarityKey, SkinTemplate, ThemeMode } from '../types/cs2';
 import { INITIAL_CASES as CS2_CASES, getAllTemplates, instantiateSkin } from '../data/cs2Database';
 import { SkinCard, THEMES } from './LiquidGlassUI';
-import { CaseBattleArena } from './CaseBattleArena';
+import { CaseBattleArena, type BattleRecord, type BattleScenario } from './CaseBattleArena';
 import { playClickSound, playLoseSound, playTickSound, playWinSound } from '../utils/soundManager';
 
 export type MiniGameTab =
@@ -39,10 +40,12 @@ interface MiniGamesHubProps {
   initialGame?: MiniGameTab;
   onChangeBalance: (delta: number) => void;
   onAddInventoryItem: (item: InventoryItem) => void;
-  onAddMultipleItems?: (items: InventoryItem[]) => void;
   onRemoveInventoryItems: (ids: string[]) => void;
   onRecordGameWin: (isUpgrade?: boolean) => void;
-  onRecordBattlePlayed?: (won: boolean) => void;
+  battleHistory: BattleRecord[];
+  battleScenarios: BattleScenario[];
+  onSaveScenario: (scenario: BattleScenario) => void;
+  onSaveBattle: (cost: number, bonus: number, items: InventoryItem[], won: boolean, record: BattleRecord) => Promise<boolean>;
   onNotify?: (
     title: string,
     message: string,
@@ -142,6 +145,71 @@ const GAME_CARDS: GameLobbyCardInfo[] = [
   },
 ];
 
+const PRACTICE_TASKS = [
+  { title: 'Блэкджек', question: 'В руке туз, девятка и пятёрка. Сколько очков?', choices: ['15', '25'], answer: '15', explanation: 'Туз считается за 1, если 11 привело бы к перебору.' },
+  { title: 'Битва кейсов · Терминал', question: 'У А дропы на 80 и 20, у Б — на 10 и 40. Кто победил?', choices: ['А', 'Б'], answer: 'Б', explanation: 'В «Терминале» решает последний кейс. 40 больше 20.' },
+  { title: 'Битва кейсов · Реверс', question: 'У А дропы на 30 и 20, у Б — на 40 и 35. Кто победил?', choices: ['А', 'Б'], answer: 'А', explanation: 'В «Реверсе» побеждает участник с меньшей общей стоимостью дропа.' },
+];
+
+function GameCard({ card, theme, onOpen }: {
+  card: GameLobbyCardInfo;
+  theme: (typeof THEMES)[ThemeMode];
+  onOpen: (game: MiniGameTab) => void;
+}) {
+  const featured = card.id === 'casebattle';
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const scale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    const preview = Animated.timing(scale, {
+      toValue: hovered ? 1.08 : 1,
+      duration: 180,
+      useNativeDriver: true,
+    });
+    preview.start();
+    return () => preview.stop();
+  }, [hovered, scale]);
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      onPress={() => onOpen(card.id)}
+      style={({ pressed }) => [
+        styles.lobbyCard,
+        featured && styles.featuredLobbyCard,
+        {
+          backgroundColor: pressed ? theme.surfaceBg : theme.cardBg,
+          borderColor: hovered || focused ? theme.accent : theme.cardBorder,
+        },
+      ]}
+    >
+      <View style={[styles.lobbyImgBox, featured && styles.featuredLobbyImage, { backgroundColor: theme.surfaceBg }]}>
+        <Animated.View style={{ transform: [{ scale }] }}>
+          {card.previewImg ? (
+            <CatalogImage image={card.previewImg} label={card.title} style={styles.lobbyWideImg} resizeMode="contain" />
+          ) : (
+            <Ionicons name={card.icon} size={36} color={theme.accent} />
+          )}
+        </Animated.View>
+      </View>
+      <View style={[styles.lobbyCardFooter, featured && styles.featuredLobbyContent]}>
+        <View style={styles.lobbyCardText}>
+          <Text style={[styles.lobbyCardTitle, { color: theme.textPrimary }]}>{card.title}</Text>
+          {featured && (
+            <Text style={[styles.lobbyCardSub, { color: theme.textSecondary }]}>Лобби ботов и свои битвы</Text>
+          )}
+        </View>
+        <Ionicons name="chevron-forward" size={15} color={theme.textSecondary} />
+      </View>
+    </Pressable>
+  );
+}
+
 export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
   balance,
   inventory,
@@ -150,13 +218,18 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
   initialGame = 'lobby',
   onChangeBalance,
   onAddInventoryItem,
-  onAddMultipleItems,
   onRemoveInventoryItems,
   onRecordGameWin,
-  onRecordBattlePlayed,
+  onSaveBattle,
+  battleHistory,
+  battleScenarios,
+  onSaveScenario,
   onNotify,
 }) => {
   const [activeGame, setActiveGame] = useState<MiniGameTab>(initialGame);
+  const [practiceOpen, setPracticeOpen] = useState(false);
+  const [practiceIndex, setPracticeIndex] = useState(0);
+  const [practiceAnswer, setPracticeAnswer] = useState<string | null>(null);
   const theme = THEMES[themeMode] || THEMES.obsidian;
 
   useEffect(() => {
@@ -548,6 +621,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
 
   // ==================== 5. BLACKJACK ====================
   const [bjBet, setBjBet] = useState('5');
+  const [bjPractice, setBjPractice] = useState(true);
   const [playerHand, setPlayerHand] = useState<PlayingCard[]>([]);
   const [dealerHand, setDealerHand] = useState<PlayingCard[]>([]);
   const [bjActive, setBjActive] = useState(false);
@@ -587,11 +661,11 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
 
   const startBlackjack = () => {
     const bet = Number(bjBet);
-    if (isNaN(bet) || bet <= 0 || bet > balance) {
+    if (!bjPractice && (!Number.isFinite(bet) || bet <= 0 || bet > balance)) {
       notify('Недостаточно средств', 'Проверьте сумму ставки.', 'error');
       return;
     }
-    onChangeBalance(-bet);
+    if (!bjPractice) onChangeBalance(-bet);
     setPlayerHand([drawPlayingCard(), drawPlayingCard()]);
     setDealerHand([drawPlayingCard()]);
     setBjActive(true);
@@ -606,7 +680,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
     playTickSound();
     if (handSum(next) > 21) {
       setBjActive(false);
-      setBjStatus('Перебор (>21) • Победа дилера');
+      setBjStatus(`У тебя ${handSum(next)}. Это больше 21, поэтому раунд окончен.`);
       playLoseSound();
     }
   };
@@ -623,6 +697,16 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
     const pScore = handSum(playerHand);
     const dScore = handSum(d);
     const bet = Number(bjBet);
+
+    if (bjPractice) {
+      const score = `У тебя ${pScore}, у дилера ${dScore}.`;
+      const outcome = dScore > 21 ? 'У дилера перебор, ты победил.'
+        : pScore > dScore ? 'Твоя сумма ближе к 21, ты победил.'
+          : pScore === dScore ? 'Суммы равны. Ничья.'
+            : 'Сумма дилера ближе к 21. Дилер победил.';
+      setBjStatus(`${score} ${outcome}`);
+      return;
+    }
 
     if (dScore > 21 || pScore > dScore) {
       const win = Number((bet * 2).toFixed(2));
@@ -721,6 +805,41 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
     .filter(Boolean) as InventoryItem[];
 
   // ==================== CLEAN MINIMALIST LOBBY WITH WIDE GAME CARDS ====================
+  if (activeGame === 'lobby' && practiceOpen) {
+    const task = PRACTICE_TASKS[practiceIndex];
+    return (
+      <View style={[styles.gamePanel, { backgroundColor: theme.cardBg, borderColor: theme.cardBorder, gap: 12 }]}>
+        <TouchableOpacity onPress={() => setPracticeOpen(false)}>
+          <Text style={{ color: theme.accent }}>‹ Игры</Text>
+        </TouchableOpacity>
+        <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.textPrimary }]}>Тренировочная площадка</Text>
+        <Text style={{ color: theme.textSecondary }}>{task.title} · {practiceIndex + 1} из {PRACTICE_TASKS.length}</Text>
+        <Text style={{ color: theme.textPrimary }}>{task.question}</Text>
+        <View style={styles.multRow}>
+          {task.choices.map((choice) => (
+            <TouchableOpacity key={choice} disabled={practiceAnswer !== null}
+              onPress={() => setPracticeAnswer(choice)} style={[styles.greenActionBtn, { flex: 1 }]}>
+              <Text style={styles.greenActionText}>{choice}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+        {practiceAnswer !== null && (
+          <>
+            <Text accessibilityLiveRegion="polite" style={{ color: theme.textPrimary }}>
+              {practiceAnswer === task.answer ? 'Верно.' : 'Ответ: ' + task.answer + '.'} {task.explanation}
+            </Text>
+            <TouchableOpacity onPress={() => {
+              setPracticeAnswer(null);
+              setPracticeIndex((index) => (index + 1) % PRACTICE_TASKS.length);
+            }}>
+              <Text style={{ color: theme.accent }}>Следующая ситуация ›</Text>
+            </TouchableOpacity>
+          </>
+        )}
+      </View>
+    );
+  }
+
   if (activeGame === 'lobby') {
     return (
       <View style={styles.container}>
@@ -728,72 +847,25 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
           <Text style={[styles.sectionTitle, { color: theme.textPrimary, marginBottom: 0 }]}>
             Игровые режимы CS2
           </Text>
-          <View style={[styles.activeGamesCountPill, { backgroundColor: theme.surfaceBg }]}>
-            <Text style={[styles.activeGamesCountText, { color: theme.textSecondary }]}>
-              {GAME_CARDS.length} ИГР
-            </Text>
-          </View>
+
         </View>
 
+        <TouchableOpacity onPress={() => setPracticeOpen(true)}
+          style={[styles.gamePanel, { backgroundColor: theme.cardBg, borderColor: theme.cardBorder, marginBottom: 12 }]}>
+          <Text style={[styles.lobbyCardTitle, { color: theme.textPrimary }]}>Тренировочная площадка ›</Text>
+          <Text style={{ color: theme.textSecondary }}>Разбор игровых ситуаций без изменения баланса</Text>
+        </TouchableOpacity>
         <View style={styles.lobbyGrid}>
           {GAME_CARDS.map((card) => (
-            <TouchableOpacity
+            <GameCard
               key={card.id}
-              activeOpacity={0.88}
-              onPress={() => {
+              card={card}
+              theme={theme}
+              onOpen={(game) => {
                 playClickSound();
-                setActiveGame(card.id);
+                setActiveGame(game);
               }}
-              style={[
-                styles.lobbyWideCard,
-                {
-                  backgroundColor: theme.cardBg,
-                  borderColor: theme.cardBorder,
-                },
-              ]}
-            >
-              <View style={[styles.lobbyImgBox, { backgroundColor: theme.surfaceBg }]}>
-                {card.previewImg ? (
-                  <CatalogImage
-                    image={card.previewImg} label={card.title}
-                    style={styles.lobbyWideImg}
-                    resizeMode="contain"
-                  />
-                ) : (
-                  <Ionicons name={card.icon} size={36} color={theme.textSecondary} />
-                )}
-                <View style={styles.lobbyIconBadge}>
-                  <Ionicons name={card.icon} size={13} color="#FFFFFF" />
-                </View>
-              </View>
-
-              <View style={styles.lobbyContentBox}>
-                <View style={styles.lobbyTagRow}>
-                  <View style={[styles.tagPill, { backgroundColor: theme.surfaceBg }]}>
-                    <Text style={[styles.tagPillText, { color: theme.textSecondary }]}>
-                      {card.tag}
-                    </Text>
-                  </View>
-                </View>
-
-                <Text style={[styles.lobbyCardTitle, { color: theme.textPrimary }]}>
-                  {card.title}
-                </Text>
-                <Text
-                  numberOfLines={2}
-                  style={[styles.lobbyCardSub, { color: theme.textSecondary }]}
-                >
-                  {card.subtitle}
-                </Text>
-
-                <View style={styles.lobbyPlayBtnRow}>
-                  <View style={styles.lobbyPlayBtn}>
-                    <Text style={styles.lobbyPlayBtnText}>ИГРАТЬ</Text>
-                    <Ionicons name="play" size={11} color="#FFFFFF" />
-                  </View>
-                </View>
-              </View>
-            </TouchableOpacity>
+            />
           ))}
         </View>
       </View>
@@ -806,13 +878,11 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
         balance={balance}
         themeMode={themeMode}
         defaultFastSpin={defaultFastSpin}
-        onUpdateBalance={onChangeBalance}
-        onAddItems={(items) => {
-          if (onAddMultipleItems) onAddMultipleItems(items);
-          else items.forEach((i) => onAddInventoryItem(i));
-        }}
+        onSaveBattle={onSaveBattle}
+        history={battleHistory}
+        scenarios={battleScenarios}
+        onSaveScenario={onSaveScenario}
         onNotify={notify}
-        onBattlePlayed={onRecordBattlePlayed}
         onBack={() => setActiveGame('lobby')}
       />
     );
@@ -1572,6 +1642,26 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
             { backgroundColor: theme.cardBg, borderColor: theme.cardBorder },
           ]}
         >
+          <TouchableOpacity
+            accessibilityRole="switch"
+            accessibilityState={{ checked: bjPractice, disabled: bjActive }}
+            disabled={bjActive}
+            onPress={() => {
+              setBjPractice((active) => !active);
+              setBjStatus('');
+              setPlayerHand([]);
+              setDealerHand([]);
+            }}
+            style={[styles.bjMode, { backgroundColor: theme.surfaceBg }]}
+          >
+            <Text style={{ color: theme.textPrimary, fontWeight: '700' }}>Тренировка</Text>
+            <Text style={{ color: theme.textSecondary }}>{bjPractice ? 'Вкл.' : 'Выкл.'}</Text>
+          </TouchableOpacity>
+          {bjPractice && (
+            <Text style={{ color: theme.textSecondary, marginBottom: 10 }}>
+              Цель — набрать до 21 очка. Туз считается за 1 или 11. Баланс и статистика в тренировке не меняются.
+            </Text>
+          )}
           <View style={[styles.bjTable, { backgroundColor: theme.surfaceBg }]}>
             <Text style={[styles.betLabel, { color: theme.textSecondary }]}>
               Карты дилера ({handSum(dealerHand)}):
@@ -1618,7 +1708,7 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
 
           {!bjActive ? (
             <>
-              {renderQuickBetBar(bjBet, setBjBet, false)}
+              {!bjPractice && renderQuickBetBar(bjBet, setBjBet, false)}
               <TouchableOpacity style={styles.greenActionBtn} onPress={startBlackjack}>
                 <Text style={styles.greenActionText}>РАЗДАТЬ КАРТЫ</Text>
               </TouchableOpacity>
@@ -1688,6 +1778,13 @@ export const MiniGamesHub: React.FC<MiniGamesHubProps> = ({
 };
 
 const styles = StyleSheet.create({
+  bjMode: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 8,
+  },
   container: {
     flex: 1,
     paddingBottom: 24,
@@ -1707,76 +1804,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 12,
-  },
-  activeGamesCountPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  activeGamesCountText: {
-    fontSize: 10,
-    fontWeight: '800',
-  },
-  lobbyWideCard: {
-    width: '100%',
-    flexDirection: 'row',
-    borderRadius: 14,
-    borderWidth: 1,
-    padding: 12,
-    marginBottom: 10,
-    alignItems: 'center',
-    gap: 12,
-  },
-  lobbyImgBox: {
-    width: 90,
-    height: 90,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  lobbyWideImg: {
-    width: 80,
-    height: 60,
-  },
-  lobbyIconBadge: {
-    position: 'absolute',
-    top: 5,
-    left: 5,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: '#16A34A',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  lobbyContentBox: {
-    flex: 1,
-  },
-  lobbyTagRow: {
-    flexDirection: 'row',
-    marginBottom: 4,
-  },
-  lobbyPlayBtnRow: {
-    marginTop: 8,
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-  },
-  lobbyPlayBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#16A34A',
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 7,
-  },
-  lobbyPlayBtnText: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 0.5,
   },
   plinkoRiskRow: {
     flexDirection: 'row',
@@ -1862,46 +1889,53 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   lobbyCard: {
-    width: '48.4%',
+    width: '48.5%',
     borderRadius: 14,
     borderWidth: 1,
-    padding: 12,
+    padding: 10,
     marginBottom: 10,
-    justifyContent: 'space-between',
-    minHeight: 175,
+    gap: 8,
   },
-  lobbyCardTop: {
+  featuredLobbyCard: {
+    width: '100%',
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 14,
   },
-  tagPill: {
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  tagPillText: {
-    fontSize: 9,
-    fontWeight: '800',
-  },
-  lobbyImgWrap: {
-    height: 68,
+  lobbyImgBox: {
+    width: '100%',
+    height: 78,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    marginVertical: 6,
+    overflow: 'hidden',
   },
-  lobbyImg: {
-    width: 100,
-    height: 64,
+  featuredLobbyImage: {
+    width: 104,
+  },
+  featuredLobbyContent: {
+    flex: 1,
+  },
+  lobbyCardFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 2,
+    minHeight: 32,
+  },
+  lobbyCardText: { flex: 1 },
+  lobbyWideImg: {
+    width: 80,
+    height: 60,
   },
   lobbyCardTitle: {
     fontSize: 14,
     fontWeight: '800',
   },
   lobbyCardSub: {
-    fontSize: 10,
+    fontSize: 12,
     marginTop: 3,
-    lineHeight: 13,
+    lineHeight: 16,
   },
   gameTopHeader: {
     flexDirection: 'row',

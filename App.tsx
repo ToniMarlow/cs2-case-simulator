@@ -12,6 +12,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
@@ -49,6 +50,19 @@ import {
 } from './src/components/LiquidGlassUI';
 import { CS2CaseScreen } from './src/components/CaseRouletteModal';
 import { MiniGamesHub, MiniGameTab } from './src/components/MiniGamesHub';
+import { CollectionAlbum } from './src/components/CollectionAlbum';
+import type { BattleRecord, BattleScenario } from './src/components/CaseBattleArena';
+
+interface ProfileExtras {
+  history: BattleRecord[];
+  scenarios: BattleScenario[];
+  showcase: string[];
+  favoriteSeries?: string[];
+  favoriteItems?: string[];
+  balanceLog?: { date: number; delta: number; balance: number }[];
+}
+
+const EMPTY_PROFILE_EXTRAS: ProfileExtras = { history: [], scenarios: [], showcase: [] };
 import {
   ACCOUNTS_REGISTRY_KEY,
   AuthScreen,
@@ -71,6 +85,8 @@ import {
 } from './src/utils/soundManager';
 
 const STORAGE_KEY = '@cs2_liquid_glass_save_v3';
+const QA_TEST_CREDITS = 100_000;
+const QA_TEST_CREDITS_ENABLED = process.env.EXPO_PUBLIC_QA_TEST_CREDITS === '1';
 const INTERFACE_VERSION = 1;
 
 const EMPTY_STATS = { opened: 0, spent: 0, dropValue: 0, saleRevenue: 0 };
@@ -94,7 +110,12 @@ type BottomNavTab = 'cases' | 'inventory' | 'minigames' | 'quests' | 'profile' |
 export default function App() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [balance, setBalance] = useState<number>(25.0);
+  const [qaCreditsClaimed, setQaCreditsClaimed] = useState(false);
+  const [extrasByProfile, setExtrasByProfile] = useState<Record<string, ProfileExtras>>({});
+  const [showcaseEditing, setShowcaseEditing] = useState(false);
   const [inventory, setInventoryState] = useState<InventoryItem[]>([]);
+  const [showCollections, setShowCollections] = useState(false);
+  const [albumCase, setAlbumCase] = useState<CaseContainer | null>(null);
   const inventoryRef = useRef(inventory);
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
   const openingInProgress = useRef(false);
@@ -134,6 +155,12 @@ export default function App() {
 
   const [inspectedSkin, setInspectedSkin] = useState<InventoryItem | null>(null);
   const [invFilter, setInvFilter] = useState<'all' | RarityKey>('all');
+  const [wearFilter, setWearFilter] = useState<InventoryItem['wear'] | null>(null);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [groupInventory, setGroupInventory] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const { width: viewportWidth } = useWindowDimensions();
+  const wideLayout = Platform.OS === 'web' && viewportWidth >= 1050;
   const [invSort, setInvSort] = useState<'price_desc' | 'price_asc' | 'recent'>('price_desc');
   const [questFilter, setQuestFilter] = useState<'all' | QuestDifficulty>('all');
   const [importSyncInput, setImportSyncInput] = useState<string>('');
@@ -164,6 +191,10 @@ export default function App() {
           if (parsed.user) setUser(parsed.user);
           setOpeningStats(readOpeningStats(parsed.openingStats));
           if (typeof parsed.balance === 'number') setBalance(parsed.balance);
+          setQaCreditsClaimed(parsed.qaCreditsClaimed === true);
+          if (parsed.extrasByProfile && typeof parsed.extrasByProfile === 'object') {
+            setExtrasByProfile(parsed.extrasByProfile);
+          }
           if (Array.isArray(parsed.inventory)) setInventory(parsed.inventory);
           if (Array.isArray(parsed.quests) && parsed.quests.length >= INITIAL_QUESTS.length) {
             setQuests(parsed.quests);
@@ -188,10 +219,74 @@ export default function App() {
     })();
   }, []);
 
+  const extrasKey = user?.email?.toLowerCase() || 'local';
+  const extras = extrasByProfile[extrasKey] ?? EMPTY_PROFILE_EXTRAS;
+  const favoriteItems = extras.favoriteItems ?? [];
+  const previousBalance = useRef<{ profile: string; value: number } | null>(null);
+  useEffect(() => {
+    if (!isLoaded || !user) {
+      previousBalance.current = null;
+      return;
+    }
+    const previous = previousBalance.current;
+    previousBalance.current = { profile: extrasKey, value: balance };
+    if (!previous || previous.profile !== extrasKey || previous.value === balance) return;
+    const entry = { date: Date.now(), delta: Number((balance - previous.value).toFixed(2)), balance };
+    setExtrasByProfile((all) => {
+      const current = all[extrasKey] ?? EMPTY_PROFILE_EXTRAS;
+      return { ...all, [extrasKey]: { ...current, balanceLog: [entry, ...(current.balanceLog ?? [])].slice(0, 100) } };
+    });
+  }, [balance, extrasKey, isLoaded, user]);
+  const showcase = extras.showcase.flatMap((id) => inventory.filter((item) => item.instanceId === id));
+  const updateExtras = (update: (current: ProfileExtras) => ProfileExtras) => {
+    setExtrasByProfile((previous) => ({
+      ...previous,
+      [extrasKey]: update(previous[extrasKey] ?? EMPTY_PROFILE_EXTRAS),
+    }));
+  };
+
   const snapshot = {
     interfaceVersion: INTERFACE_VERSION,
+    qaCreditsClaimed,
+    extrasByProfile,
     user, balance, inventory, quests, eloRating, streakDay, lastClaimDate,
     themeMode, soundOn, fastSpin, showLiveTicker, openingStats,
+  };
+  const [backupPreview, setBackupPreview] = useState<typeof snapshot | null>(null);
+
+  const exportBackup = () => {
+    const blob = new Blob([JSON.stringify({ format: 'cs2-backup-v1', snapshot })], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'cs2-progress.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const readBackup = () => {
+    const picker = document.createElement('input');
+    picker.type = 'file';
+    picker.accept = '.json,application/json';
+    picker.onchange = async () => {
+      const file = picker.files?.[0];
+      if (!file) return;
+      try {
+        const { format, snapshot: saved } = JSON.parse(await file.text());
+        if (format !== 'cs2-backup-v1' || !saved || typeof saved.user?.email !== 'string' ||
+          typeof saved.user.nickname !== 'string' || !Number.isFinite(saved.balance) ||
+          !Number.isFinite(saved.eloRating) || !Number.isFinite(saved.streakDay) ||
+          !Array.isArray(saved.quests) || !Array.isArray(saved.inventory) ||
+          saved.inventory.some((item: InventoryItem | null) => !item || typeof item.instanceId !== 'string' ||
+            typeof item.name !== 'string' || !Number.isFinite(item.price) || !Number.isFinite(item.floatValue))) {
+          throw new Error('Invalid backup');
+        }
+        setBackupPreview(saved);
+      } catch {
+        showNotify('Ошибка файла', 'Выберите JSON-копию, сохранённую из игры.', 'error');
+      }
+    };
+    picker.click();
   };
 
   const queueSave = (next: typeof snapshot) => {
@@ -221,6 +316,55 @@ export default function App() {
     return write;
   };
 
+  const restoreBackup = async () => {
+    if (!backupPreview || openingInProgress.current) return;
+    const saved = backupPreview;
+    const key = saved.user?.email.toLowerCase();
+    if (!key || !saved.user) return;
+    const restoredExtras = saved.extrasByProfile?.[key];
+    const next = {
+      ...snapshot,
+      user: saved.user,
+      balance: saved.balance,
+      inventory: saved.inventory,
+      quests: saved.quests.length >= INITIAL_QUESTS.length ? saved.quests : INITIAL_QUESTS,
+      eloRating: saved.eloRating,
+      streakDay: saved.streakDay,
+      lastClaimDate: typeof saved.lastClaimDate === 'string' ? saved.lastClaimDate : '',
+      openingStats: readOpeningStats(saved.openingStats),
+      qaCreditsClaimed: qaCreditsClaimed || saved.qaCreditsClaimed === true,
+      extrasByProfile: {
+        ...extrasByProfile,
+        [key]: restoredExtras && Array.isArray(restoredExtras.history) &&
+          Array.isArray(restoredExtras.scenarios) && Array.isArray(restoredExtras.showcase)
+          ? restoredExtras : EMPTY_PROFILE_EXTRAS,
+      },
+    };
+    openingInProgress.current = true;
+    setSavingOpening(true);
+    try {
+      await queueSave(next);
+      previousBalance.current = null;
+      setUser(next.user);
+      setBalance(next.balance);
+      setInventory(next.inventory);
+      setQuests(next.quests);
+      setEloRating(next.eloRating);
+      setStreakDay(next.streakDay);
+      setLastClaimDate(next.lastClaimDate);
+      setOpeningStats(next.openingStats);
+      setQaCreditsClaimed(next.qaCreditsClaimed);
+      setExtrasByProfile(next.extrasByProfile);
+      setBackupPreview(null);
+      showNotify('Копия восстановлена', 'Сохранение загружено.', 'success');
+    } catch {
+      showNotify('Ошибка сохранения', 'Не удалось восстановить копию.', 'error');
+    } finally {
+      openingInProgress.current = false;
+      setSavingOpening(false);
+    }
+  };
+
   useEffect(() => {
     if (!isLoaded || openingInProgress.current) return;
     queueSave(snapshot).catch(() => {
@@ -228,8 +372,66 @@ export default function App() {
     });
   }, [
     user, balance, inventory, quests, eloRating, streakDay, lastClaimDate,
-    themeMode, soundOn, fastSpin, showLiveTicker, openingStats, isLoaded,
+    themeMode, soundOn, fastSpin, showLiveTicker, openingStats, qaCreditsClaimed, extrasByProfile, isLoaded,
   ]);
+
+  const claimQaCredits = async () => {
+    if (!QA_TEST_CREDITS_ENABLED || !user || qaCreditsClaimed || openingInProgress.current) return;
+    const next = {
+      ...snapshot,
+      balance: Number((balance + QA_TEST_CREDITS).toFixed(2)),
+      qaCreditsClaimed: true,
+    };
+    openingInProgress.current = true;
+    setSavingOpening(true);
+    try {
+      await queueSave(next);
+      setBalance(next.balance);
+      setQaCreditsClaimed(true);
+      showNotify('Тестовый баланс пополнен', 'Начислено $100 000 игровых средств.', 'success');
+    } catch {
+      showNotify('Ошибка сохранения', 'Начисление не записалось. Попробуйте ещё раз.', 'error');
+    } finally {
+      openingInProgress.current = false;
+      setSavingOpening(false);
+    }
+  };
+
+  const saveBattle = async (cost: number, bonus: number, items: InventoryItem[], won: boolean, record: BattleRecord) => {
+    if (!isLoaded || openingInProgress.current || balance < cost) return false;
+    const next = {
+      ...snapshot,
+      extrasByProfile: {
+        ...extrasByProfile,
+        [extrasKey]: { ...extras, history: [record, ...extras.history].slice(0, 20) },
+      },
+      balance: Number((balance - cost + bonus).toFixed(2)),
+      inventory: items.length ? [...items, ...inventory] : inventory,
+      eloRating: eloRating + (won ? 280 : 0),
+      quests: won ? quests.map((quest) =>
+        quest.type === 'win_case_battle' || quest.type === 'win_games'
+          ? { ...quest, progress: Math.min(quest.target, quest.progress + 1) }
+          : quest
+      ) : quests,
+    };
+    openingInProgress.current = true;
+    setSavingOpening(true);
+    try {
+      await queueSave(next);
+      setBalance(next.balance);
+      setInventory(next.inventory);
+      setEloRating(next.eloRating);
+      setQuests(next.quests);
+      setExtrasByProfile(next.extrasByProfile);
+      return true;
+    } catch {
+      showNotify('Ошибка сохранения', 'Битва не запущена. Попробуйте ещё раз.', 'error');
+      return false;
+    } finally {
+      openingInProgress.current = false;
+      setSavingOpening(false);
+    }
+  };
 
   const todayKey = new Date().toISOString().slice(0, 10);
   const canClaimDaily = lastClaimDate !== todayKey;
@@ -270,7 +472,10 @@ export default function App() {
     }
 
     const soldIds = new Set(autoSold.map((item) => item.instanceId));
-    const kept = winners.filter((item) => !soldIds.has(item.instanceId));
+    const sourceCase = activeTab === 'inventory' ? albumCase : openedCaseScreen;
+    const kept = winners.filter((item) => !soldIds.has(item.instanceId)).map((item) =>
+      sourceCase ? { ...item, sourceLabel: sourceCase.name } : item
+    );
     const rareCount = kept.filter((item) => item.rarity === 'covert' || item.rarity === 'gold').length;
     const saleRevenue = autoSold.reduce((sum, item) => sum + item.price, 0);
     const dropValue = winners.reduce((sum, item) => sum + item.price, 0);
@@ -331,7 +536,7 @@ export default function App() {
 
   const sellInventoryItems = (items: InventoryItem[]) => {
     const ids = new Set(items.map((item) => item.instanceId));
-    const toSell = inventoryRef.current.filter((item) => ids.has(item.instanceId) && !item.isLocked);
+    const toSell = inventoryRef.current.filter((item) => ids.has(item.instanceId) && !item.isLocked && !favoriteItems.includes(item.instanceId));
     if (toSell.length === 0) return 0;
     const soldIds = new Set(toSell.map((item) => item.instanceId));
     setInventory((current) => current.filter((item) => !soldIds.has(item.instanceId)));
@@ -362,6 +567,10 @@ export default function App() {
   };
 
   const handleSellItem = (item: InventoryItem) => {
+    if (favoriteItems.includes(item.instanceId)) {
+      showNotify('Предмет в избранном', 'Сними отметку на складе, чтобы продать предмет.', 'info');
+      return;
+    }
     const current = inventoryRef.current.find((entry) => entry.instanceId === item.instanceId);
     if (!current) return;
     if (current.isLocked) {
@@ -461,12 +670,12 @@ export default function App() {
 
   const handleSellAllCheap = () => {
     const cheap = inventoryRef.current.filter(
-      (i) => !i.isLocked && (i.rarity === 'milspec' || i.rarity === 'restricted')
+      (i) => !i.isLocked && !favoriteItems.includes(i.instanceId) && (i.rarity === 'milspec' || i.rarity === 'restricted')
     );
     if (cheap.length === 0) {
       showNotify(
         'Нет доступных скинов для продажи',
-        'Недорогие скины отсутствуют или защищены замком 🔒.',
+        'Доступных для продажи недорогих скинов нет.',
         'warning'
       );
       return;
@@ -476,11 +685,11 @@ export default function App() {
   };
 
   const handleSellEntireInventory = () => {
-    const toSell = inventoryRef.current.filter((i) => !i.isLocked);
+    const toSell = inventoryRef.current.filter((i) => !i.isLocked && !favoriteItems.includes(i.instanceId));
     const lockedCount = inventoryRef.current.length - toSell.length;
     if (toSell.length === 0) {
       if (lockedCount > 0) {
-        showNotify('Все скины защищены замком 🔒', `У вас ${lockedCount} предметов под замком.`, 'warning');
+        showNotify('Все предметы защищены', `Под замком или в избранном: ${lockedCount}.`, 'warning');
       } else {
         showNotify('Инвентарь пуст', 'Нет предметов для продажи.', 'info');
       }
@@ -489,7 +698,7 @@ export default function App() {
     const totalSum = sellInventoryItems(toSell);
     showNotify(
       'Склад продан',
-      `Продано ${toSell.length} предм. на сумму $${totalSum.toFixed(2)}${lockedCount > 0 ? ` (${lockedCount} под замком 🔒 сохранены)` : ''}`,
+      `Продано ${toSell.length} предм. на сумму $${totalSum.toFixed(2)}${lockedCount > 0 ? ` (защищено: ${lockedCount})` : ''}`,
       'success'
     );
   };
@@ -509,11 +718,22 @@ export default function App() {
   // Filter & Sort Inventory
   const filteredInventory = useMemo(() => inventory
     .filter((i) => (invFilter === 'all' ? true : i.rarity === invFilter))
+    .filter((i) => (wearFilter === null || (!i.isSticker && i.wear === wearFilter)) &&
+      (!favoritesOnly || favoriteItems.includes(i.instanceId)))
     .sort((a, b) => {
       if (invSort === 'price_desc') return b.price - a.price;
       if (invSort === 'price_asc') return a.price - b.price;
       return b.obtainedAt - a.obtainedAt;
-    }), [inventory, invFilter, invSort]);
+    }), [inventory, invFilter, invSort, wearFilter, favoritesOnly, favoriteItems]);
+  const inventoryGroups = useMemo(() => {
+    const groups = new Map<string, InventoryItem[]>();
+    for (const item of filteredInventory) {
+      const group = groups.get(item.templateId);
+      if (group) group.push(item);
+      else groups.set(item.templateId, [item]);
+    }
+    return groups;
+  }, [filteredInventory]);
 
   if (!isLoaded) {
     return <View style={{ flex: 1, backgroundColor: theme.bgGradient[0] }} />;
@@ -564,7 +784,7 @@ export default function App() {
   const webPhoneFrame: any =
     Platform.OS === 'web'
       ? {
-          maxWidth: 440,
+          maxWidth: wideLayout && (activeTab === 'minigames' || activeTab === 'inventory') ? 1050 : 440,
           width: '100%',
           height: '96%',
           maxHeight: 915,
@@ -741,12 +961,41 @@ export default function App() {
                   onInspectDrop={(won) => setInspectedSkin(won)}
                   onPreviewTemplate={handlePreviewTemplate}
                 />
+              ) : activeTab === 'inventory' && showCollections ? (
+                <>
+                <View style={{ flex: 1, display: albumCase ? 'none' : 'flex' }}>
+                <CollectionAlbum
+                  inventory={inventory}
+                  themeMode={themeMode}
+                  onBack={() => setShowCollections(false)}
+                  onOpenCase={setAlbumCase}
+                  favoriteSeries={extras.favoriteSeries ?? []}
+                  onToggleFavorite={(id) => updateExtras((current) => {
+                    const favorites = current.favoriteSeries ?? [];
+                    return { ...current, favoriteSeries: favorites.includes(id) ? favorites.filter((entry) => entry !== id) : [...favorites, id] };
+                  })}
+                />
+                </View>
+                {albumCase && <CS2CaseScreen
+                  caseItem={albumCase}
+                  balance={balance}
+                  themeMode={themeMode}
+                  fastSpin={fastSpin}
+                  onToggleFastSpin={() => setFastSpin((value) => !value)}
+                  onBack={() => setAlbumCase(null)}
+                  onOpenCases={handleOpenCases}
+                  onSellDrops={sellInventoryItems}
+                  onInspectDrop={setInspectedSkin}
+                  onPreviewTemplate={handlePreviewTemplate}
+                />}
+                </>
               ) : activeTab === 'inventory' ? (
                 <FlatList
                   style={{ flex: 1 }}
                   contentContainerStyle={{ paddingBottom: 24 }}
                   showsVerticalScrollIndicator={false}
-                  data={filteredInventory}
+                  data={groupInventory ? Array.from(inventoryGroups.values()).flatMap((items) =>
+                    items[0].templateId === openGroup ? items : items.slice(0, 1)) : filteredInventory}
                   numColumns={2}
                   initialNumToRender={8}
                   maxToRenderPerBatch={8}
@@ -756,6 +1005,26 @@ export default function App() {
                   ListHeaderComponent={
                     <View>
                       <Text accessibilityRole="header" style={[styles.pageHeading, { color: theme.textPrimary }]}>Инвентарь</Text>
+                      <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8, paddingVertical: 8 }}>
+                        {([['Дубликаты', groupInventory, () => setGroupInventory(!groupInventory)],
+                          ['Избранное', favoritesOnly, () => setFavoritesOnly(!favoritesOnly)]] as const).map(([label, active, toggle]) => (
+                          <TouchableOpacity key={label} accessibilityState={{ selected: active }} onPress={toggle}
+                            style={[styles.sortMiniBtn, { backgroundColor: active ? theme.accent : theme.surfaceBg }]}>
+                            <Text style={{ color: active ? '#fff' : theme.textPrimary }}>{label}</Text>
+                          </TouchableOpacity>
+                        ))}
+                        {([null, 'FN', 'MW', 'FT', 'WW', 'BS'] as const).map((wear) => (
+                          <TouchableOpacity key={wear ?? 'all'} accessibilityState={{ selected: wearFilter === wear }} onPress={() => setWearFilter(wear)}
+                            style={[styles.sortMiniBtn, { backgroundColor: wearFilter === wear ? theme.accent : theme.surfaceBg }]}>
+                            <Text style={{ color: wearFilter === wear ? '#fff' : theme.textPrimary }}>{wear ?? 'Любой износ'}</Text>
+                          </TouchableOpacity>
+                        ))}
+                      </ScrollView>
+                      <TouchableOpacity accessibilityRole="button" onPress={() => setShowCollections(true)}>
+                        <LiquidGlassCard themeMode={themeMode} style={styles.invSummaryCard}>
+                          <Text style={{ color: theme.textPrimary, fontWeight: '700' }}>Коллекции ›</Text>
+                        </LiquidGlassCard>
+                      </TouchableOpacity>
                       <LiquidGlassCard themeMode={themeMode} style={styles.invSummaryCard}>
                         <View style={styles.invSummaryRow}>
                           <View>
@@ -852,13 +1121,30 @@ export default function App() {
                         </View>
                   }
                   renderItem={({ item }) => (
+                    <View style={styles.invColumn}>
+                      <View style={styles.invCardActions}>
+                        {groupInventory && (inventoryGroups.get(item.templateId)?.length ?? 0) > 1 && (
+                          <TouchableOpacity onPress={() => setOpenGroup(openGroup === item.templateId ? null : item.templateId)}>
+                            <Text style={{ color: theme.accent }}>×{inventoryGroups.get(item.templateId)?.length} {openGroup === item.templateId ? '−' : '+'}</Text>
+                          </TouchableOpacity>
+                        )}
+                        <TouchableOpacity accessibilityLabel="Избранный экземпляр" accessibilityState={{ selected: favoriteItems.includes(item.instanceId) }}
+                          onPress={() => updateExtras((current) => {
+                            const ids = current.favoriteItems ?? [];
+                            return { ...current, favoriteItems: ids.includes(item.instanceId) ? ids.filter((id) => id !== item.instanceId) : [...ids, item.instanceId] };
+                          })}>
+                          <Text style={{ color: theme.accent, fontSize: 19 }}>{favoriteItems.includes(item.instanceId) ? '★' : '☆'}</Text>
+                        </TouchableOpacity>
+                      </View>
                     <SkinCard
                       item={item}
+                      fillColumn
                       themeMode={themeMode}
                       onPress={() => setInspectedSkin(item)}
-                      actionLabel={`Продать $${item.price.toFixed(2)}`}
-                      onAction={() => handleSellItem(item)}
+                      actionLabel={favoriteItems.includes(item.instanceId) ? undefined : `Продать $${item.price.toFixed(2)}`}
+                      onAction={favoriteItems.includes(item.instanceId) ? undefined : () => handleSellItem(item)}
                     />
+                    </View>
                   )}
                 />
               ) : (
@@ -975,7 +1261,15 @@ export default function App() {
                             ]}
                             accessibilityRole="button"
                           >
-                            <View style={[styles.caseImgWrap, { backgroundColor: theme.surfaceBg }]}>
+                            <View style={[
+                              styles.caseImgWrap,
+                              { backgroundColor: theme.surfaceBg },
+                              caseObj.category === 'black_market' && {
+                                backgroundColor: '#22242D',
+                                borderBottomWidth: 2,
+                                borderBottomColor: caseObj.accentColor,
+                              },
+                            ]}>
                               <CatalogImage
                                 image={caseObj.image}
                                 label={caseObj.name}
@@ -1020,9 +1314,6 @@ export default function App() {
                         setBalance((b) => Number((b + delta).toFixed(2)))
                       }
                       onAddInventoryItem={(item) => setInventory((prev) => [item, ...prev])}
-                      onAddMultipleItems={(items) =>
-                        setInventory((prev) => [...items, ...prev])
-                      }
                       onRemoveInventoryItems={(ids) =>
                         setInventory((prev) => prev.filter((i) => !ids.includes(i.instanceId)))
                       }
@@ -1031,13 +1322,13 @@ export default function App() {
                         incrementQuest('win_games', 1);
                         if (isUpgrade) incrementQuest('upgrade_win', 1);
                       }}
-                      onRecordBattlePlayed={(won) => {
-                        if (won) {
-                          setEloRating((e) => e + 280);
-                          incrementQuest('win_case_battle', 1);
-                          incrementQuest('win_games', 1);
-                        }
-                      }}
+                      onSaveBattle={saveBattle}
+                      battleHistory={extras.history}
+                      battleScenarios={extras.scenarios}
+                      onSaveScenario={(scenario) => updateExtras((current) => ({
+                        ...current,
+                        scenarios: [scenario, ...current.scenarios.filter(({ name }) => name !== scenario.name)].slice(0, 20),
+                      }))}
                       onNotify={showNotify}
                     />
                   )}
@@ -1150,6 +1441,51 @@ export default function App() {
                   {/* ==================== TAB 5: PROFILE ==================== */}
                   {activeTab === 'profile' && (
                     <View>
+                      <LiquidGlassCard themeMode={themeMode} style={styles.profileCard}>
+                        <Text style={[styles.pageHeading, { color: theme.textPrimary }]}>Витрина скинов</Text>
+                        {showcase.length === 0 && <Text style={{ color: theme.textSecondary }}>Выбери до четырёх предметов со склада.</Text>}
+                        {showcase.map((item, index) => (
+                          <View key={item.instanceId} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 6 }}>
+                            <CatalogImage image={item.image} label={item.name} style={{ width: 92, height: 62 }} resizeMode="contain" />
+                            <View style={{ flex: 1 }}>
+                              <Text style={{ color: theme.textPrimary, fontWeight: '700' }}>{item.name}</Text>
+                              <Text style={{ color: theme.textSecondary }}>{[item.wearName, new Date(item.obtainedAt).toLocaleDateString('ru-RU')].filter(Boolean).join(' · ')}</Text>
+                            </View>
+                            {showcaseEditing && index > 0 && (
+                              <TouchableOpacity accessibilityLabel="Поднять предмет в витрине" onPress={() => updateExtras((current) => {
+                                const ids = showcase.map(({ instanceId }) => instanceId);
+                                [ids[index - 1], ids[index]] = [ids[index], ids[index - 1]];
+                                return { ...current, showcase: ids };
+                              })}>
+                                <Text style={{ color: theme.accent, padding: 8 }}>↑</Text>
+                              </TouchableOpacity>
+                            )}
+                          </View>
+                        ))}
+                        <TouchableOpacity onPress={() => setShowcaseEditing((editing) => !editing)} style={{ paddingVertical: 10 }}>
+                          <Text style={{ color: theme.accent }}>{showcaseEditing ? 'Готово' : 'Настроить витрину'}</Text>
+                        </TouchableOpacity>
+                        {showcaseEditing && (
+                          <ScrollView horizontal showsHorizontalScrollIndicator>
+                            {inventory.map((item) => {
+                              const pinned = showcase.some(({ instanceId }) => instanceId === item.instanceId);
+                              return (
+                                <TouchableOpacity key={item.instanceId} accessibilityState={{ selected: pinned }}
+                                  disabled={!pinned && showcase.length >= 4}
+                                  onPress={() => updateExtras((current) => {
+                                    const ids = current.showcase.filter((id) => inventory.some(({ instanceId }) => instanceId === id));
+                                    return { ...current, showcase: ids.includes(item.instanceId) ? ids.filter((id) => id !== item.instanceId) : [...ids, item.instanceId].slice(0, 4) };
+                                  })}
+                                  style={{ width: 104, padding: 8, marginRight: 6, borderWidth: 1, borderRadius: 8, borderColor: pinned ? theme.accent : theme.cardBorder }}>
+                                  <CatalogImage image={item.image} label={item.name} style={{ width: 82, height: 54 }} resizeMode="contain" />
+                                  <Text numberOfLines={2} style={{ color: theme.textPrimary }}>{item.name}</Text>
+                                  <Text style={{ color: theme.textSecondary }}>{pinned ? 'Убрать' : 'Выбрать'}</Text>
+                                </TouchableOpacity>
+                              );
+                            })}
+                          </ScrollView>
+                        )}
+                      </LiquidGlassCard>
                       {/* CS2 Rank & Premier Rating Card */}
                       <LiquidGlassCard themeMode={themeMode} style={styles.profileCard}>
                         <View style={styles.profileTopRow}>
@@ -1333,6 +1669,23 @@ export default function App() {
                           ))}
                         </View>
 
+                        <Text style={[styles.dailyCareTitle, { color: theme.textPrimary }]}>Предметы на складе по редкости</Text>
+                        {Object.entries(RARITIES).map(([key, rarity]) => (
+                          <Text key={key} style={{ color: theme.textSecondary }}>
+                            {rarity.name} · {inventory.filter((item) => item.rarity === key).length}
+                          </Text>
+                        ))}
+                        <Text style={[styles.dailyCareTitle, { color: theme.textPrimary, marginTop: 12 }]}>Последние изменения баланса</Text>
+                        {(extras.balanceLog ?? []).slice(0, 10).map(({ date, delta, balance: amount }, index) => (
+                          <Text key={date + '-' + index} style={{ color: theme.textSecondary }}>
+                            {new Date(date).toLocaleString('ru-RU')} · {delta > 0 ? '+' : ''}{delta.toFixed(2)} · остаток {amount.toFixed(2)}
+                          </Text>
+                        ))}
+                        <Text style={[styles.dailyCareTitle, { color: theme.textPrimary, marginTop: 12 }]}>Битвы по правилам</Text>
+                        {([['normal', 'Обычный'], ['clutch', 'Клатч'], ['reverse', 'Реверс'], ['terminal', 'Терминал'], ['shared', 'Общий']] as const).map(([mode, label]) => {
+                          const matches = extras.history.filter((record) => record.mode === mode);
+                          return <Text key={mode} style={{ color: theme.textSecondary }}>{label} · {matches.length} из последних 20 битв</Text>;
+                        })}
                         {/* Daily Care Package Trigger */}
                         <TouchableOpacity
                           style={[styles.dailyCareBtn, { backgroundColor: theme.surfaceBg }]}
@@ -1380,6 +1733,19 @@ export default function App() {
                         <Text style={[styles.sectionHeader, { color: theme.textPrimary }]}>
                           Настройки
                         </Text>
+
+                        {QA_TEST_CREDITS_ENABLED && (
+                          <TouchableOpacity
+                            accessibilityRole="button"
+                            disabled={qaCreditsClaimed || savingOpening}
+                            onPress={() => { void claimQaCredits(); }}
+                            style={[styles.settingBtn, { backgroundColor: theme.surfaceBg }]}
+                          >
+                            <Text style={{ fontSize: 14, fontWeight: '700', color: qaCreditsClaimed ? theme.textSecondary : theme.accent }}>
+                              {qaCreditsClaimed ? 'Тестовые средства получены' : 'Начислить $100 000 игровых средств'}
+                            </Text>
+                          </TouchableOpacity>
+                        )}
 
                         <Text style={[styles.settingsSubTitle, { color: theme.textSecondary }]}>
                           ТЕМА ОФОРМЛЕНИЯ
@@ -1489,6 +1855,31 @@ export default function App() {
                         >
                           КОД СИНХРОНИЗАЦИИ АККАУНТА
                         </Text>
+                        {Platform.OS === 'web' && (
+                          <View style={{ gap: 8, marginVertical: 10 }}>
+                            <TouchableOpacity style={styles.syncImportBtn} onPress={exportBackup}>
+                              <Text style={styles.syncImportBtnText}>Скачать резервную копию</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={styles.settingBtn} onPress={readBackup}>
+                              <Text style={{ color: theme.textPrimary }}>Выбрать файл копии</Text>
+                            </TouchableOpacity>
+                            {backupPreview && (
+                              <View style={{ gap: 8 }}>
+                                <Text style={{ color: theme.textPrimary }}>{backupPreview.user?.nickname} · {backupPreview.user?.email}</Text>
+                                <Text style={{ color: theme.textSecondary }}>
+                                  Предметов: {backupPreview.inventory.length} · Баланс: {backupPreview.balance.toFixed(2)}
+                                </Text>
+                                <Text style={{ color: theme.textSecondary }}>Восстановление заменит игровой прогресс этого профиля.</Text>
+                                <TouchableOpacity style={styles.syncImportBtn} onPress={restoreBackup}>
+                                  <Text style={styles.syncImportBtnText}>Восстановить из файла</Text>
+                                </TouchableOpacity>
+                                <TouchableOpacity onPress={() => setBackupPreview(null)}>
+                                  <Text style={{ color: theme.textPrimary }}>Отмена</Text>
+                                </TouchableOpacity>
+                              </View>
+                            )}
+                          </View>
+                        )}
                         <TextInput
                           value={currentSyncToken}
                           editable={false}
@@ -1526,6 +1917,7 @@ export default function App() {
                               showNotify('Ошибка кода', 'Проверьте код CS2SYNC-', 'error');
                               return;
                             }
+                            previousBalance.current = null;
                             setUser(decoded.profile);
                             setOpeningStats(readOpeningStats((decoded as AccountWithStats).openingStats));
                             setBalance(decoded.balance);
@@ -1623,6 +2015,14 @@ export default function App() {
           onClaim={handleClaimDailyBonus}
           onClose={() => setDailyModalOpen(false)}
         />
+        {savingOpening && (
+          <View style={[StyleSheet.absoluteFill, {
+            alignItems: 'center', justifyContent: 'center', backgroundColor: '#0008', zIndex: 100,
+          }]} accessibilityLabel="Сохраняем прогресс" accessibilityRole="progressbar">
+            <ActivityIndicator color="#fff" />
+            <Text style={{ color: '#fff', marginTop: 8 }}>Сохраняем прогресс…</Text>
+          </View>
+        )}
       </SafeAreaView>
     </View>
   );
@@ -1791,6 +2191,14 @@ const styles = StyleSheet.create({
   },
   invGrid: {
     justifyContent: 'space-between',
+  },
+  invColumn: { width: '48.4%', minWidth: 0 },
+  invCardActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    minHeight: 30,
+    paddingHorizontal: 6,
   },
   emptyBox: {
     padding: 40,

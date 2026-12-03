@@ -18,7 +18,7 @@
       "customChances": {
         "gold": 100
       },
-      "image": "cs2/dcfd1281.webp",
+      "image": "market-variant/cs2/4ee6bd7f.webp",
       "items": [
         {
           "id": "skin-vanilla-weapon_knife_kukri",
@@ -305,7 +305,7 @@
       "customChances": {
         "gold": 100
       },
-      "image": "cs2/dcfd1281.webp",
+      "image": "market-variant/cs2/f27aa02b.webp",
       "items": [
         {
           "id": "skin-7b51c8bd957b",
@@ -476,7 +476,7 @@
         "classified": 60,
         "covert": 40
       },
-      "image": "cs2/dcfd1281.webp",
+      "image": "market-variant/cs2/0896ea64.webp",
       "items": [
         {
           "id": "skin-b986a2456e28",
@@ -738,7 +738,7 @@
         "covert": 25,
         "gold": 25
       },
-      "image": "cs2/dcfd1281.webp",
+      "image": "market-variant/cs2/a8daee6b.webp",
       "items": [
         {
           "id": "skin-p250-sanddune",
@@ -791,7 +791,7 @@
       "customChances": {
         "covert": 100
       },
-      "image": "cs2/dcfd1281.webp",
+      "image": "market-variant/cs2/464b8b49.webp",
       "items": [
         {
           "id": "skin-b986a2456e28",
@@ -12200,6 +12200,2694 @@
       ],
       "minPrice": 5.89,
       "maxPrice": 480.4
+    },
+    {
+      "id": "bm_custom_sidearms",
+      "name": "Кейс «Контрабанда»",
+      "subtitle": "Пистолеты",
+      "category": "black_market",
+      "price": 12.5,
+      "image": "market-variant/cs2/8f62a8aa.webp",
+      "accentColor": "#9174BD",
+      "items": [
+        {
+          "id": "skin-p250-sanddune",
+          "weapon": "P250",
+          "name": "Sand Dune",
+          "rarity": "milspec",
+          "basePrice": 0.12,
+          "image": "cs2/137b13cd.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-80f2ee4e940f",
+          "weapon": "Tec-9",
+          "name": "Slag",
+          "rarity": "milspec",
+          "basePrice": 1.01,
+          "image": "cs2/7191543e.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-5b2502fc6ca2",
+          "weapon": "USP-S",
+          "name": "27",
+          "rarity": "milspec",
+          "basePrice": 0.66,
+          "image": "cs2/9687672e.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-ee6dee51b1f5",
+          "weapon": "Five-SeveN",
+          "name": "Scrawl",
+          "rarity": "milspec",
+          "basePrice": 0.81,
+          "image": "cs2/7447eb44.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-75edb16f0014",
+          "weapon": "P2000",
+          "name": "Lifted Spirits",
+          "rarity": "milspec",
+          "basePrice": 1.12,
+          "image": "cs2/aa8b2e55.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-db200bb3a1ef",
+          "weapon": "P250",
+          "name": "Re.built",
+          "rarity": "milspec",
+          "basePrice": 0.32,
+          "image": "cs2/a8b1d303.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-5bd16f2599cf",
+          "weapon": "Glock-18",
+          "name": "Gold Toof",
+          "rarity": "covert",
+          "basePrice": 49.08,
+          "image": "cs2/0cb5ba24.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-be37abed2b4d",
+          "weapon": "USP-S",
+          "name": "Printstream",
+          "rarity": "covert",
+          "basePrice": 34.15,
+          "image": "cs2/d7caf6a9.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-7dc4b0b65850",
+          "weapon": "USP-S",
+          "name": "The Traitor",
+          "rarity": "covert",
+          "basePrice": 37.77,
+          "image": "cs2/c6545466.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-3596d60709cc",
+          "weapon": "Glock-18",
+          "name": "Bullet Queen",
+          "rarity": "covert",
+          "basePrice": 19.67,
+          "image": "cs2/5302dec0.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-f971772d4996",
+          "weapon": "Five-SeveN",
+          "name": "Angry Mob",
+          "rarity": "covert",
+          "basePrice": 35.81,
+          "image": "cs2/e1926183.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-491a70af3255",
+          "weapon": "P250",
+          "name": "See Ya Later",
+          "rarity": "covert",
+          "basePrice": 54.66,
+          "image": "cs2/22b9f934.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-2c04c0201892",
+          "weapon": "Glock-18",
+          "name": "Block-18",
+          "rarity": "restricted",
+          "basePrice": 1.98,
+          "image": "cs2/bc0cd5f5.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-204c9ef36369",
+          "weapon": "Five-SeveN",
+          "name": "Hybrid",
+          "rarity": "restricted",
+          "basePrice": 1.9,
+          "image": "cs2/8fff3975.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-f3392bb443bc",
+          "weapon": "USP-S",
+          "name": "Ticket to Hell",
+          "rarity": "restricted",
+          "basePrice": 4.21,
+          "image": "cs2/cbb1ef37.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-99526dbb85e6",
+          "weapon": "Glock-18",
+          "name": "Umbral Rabbit",
+          "rarity": "restricted",
+          "basePrice": 2.42,
+          "image": "cs2/d79fd17e.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-609ca5fc7896",
+          "weapon": "Tec-9",
+          "name": "Brother",
+          "rarity": "restricted",
+          "basePrice": 1.97,
+          "image": "cs2/909219cb.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-24c6ed776121",
+          "weapon": "P250",
+          "name": "Cyber Shell",
+          "rarity": "restricted",
+          "basePrice": 2.08,
+          "image": "cs2/769e5cc4.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-803657465fa6",
+          "weapon": "USP-S",
+          "name": "Jawbreaker",
+          "rarity": "classified",
+          "basePrice": 8.15,
+          "image": "cs2/d1301892.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-71be2ee4feeb",
+          "weapon": "P250",
+          "name": "Epicenter",
+          "rarity": "classified",
+          "basePrice": 8.37,
+          "image": "cs2/d98601be.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-c36fdc469906",
+          "weapon": "P2000",
+          "name": "Wicked Sick",
+          "rarity": "classified",
+          "basePrice": 10.09,
+          "image": "cs2/03be4a81.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-5f1071439b89",
+          "weapon": "P250",
+          "name": "Visions",
+          "rarity": "classified",
+          "basePrice": 9.65,
+          "image": "cs2/6c0e16a2.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-6e390882e9a0",
+          "weapon": "Glock-18",
+          "name": "Vogue",
+          "rarity": "classified",
+          "basePrice": 6.5,
+          "image": "cs2/a58c92e7.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-3901933d5e47",
+          "weapon": "USP-S",
+          "name": "Cortex",
+          "rarity": "classified",
+          "basePrice": 12.33,
+          "image": "cs2/b45c9a10.webp",
+          "isSticker": false
+        }
+      ]
+    },
+    {
+      "id": "bm_custom_heavy",
+      "name": "Кейс «Тяжёлый груз»",
+      "subtitle": "Дробовики и пулемёты",
+      "category": "black_market",
+      "price": 16.5,
+      "image": "market-variant/cs2/4c37c6ef.webp",
+      "accentColor": "#9174BD",
+      "items": [
+        {
+          "id": "skin-e6a7543c4187",
+          "weapon": "MAG-7",
+          "name": "Insomnia",
+          "rarity": "milspec",
+          "basePrice": 0.44,
+          "image": "cs2/475f39c0.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-128166c2642e",
+          "weapon": "Negev",
+          "name": "Drop Me",
+          "rarity": "milspec",
+          "basePrice": 0.74,
+          "image": "cs2/3fffac26.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-2c80164190d1",
+          "weapon": "Negev",
+          "name": "Ultralight",
+          "rarity": "milspec",
+          "basePrice": 0.54,
+          "image": "cs2/d257a4c6.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-c6f056b9dbbc",
+          "weapon": "M249",
+          "name": "O.S.I.P.R.",
+          "rarity": "milspec",
+          "basePrice": 0.69,
+          "image": "cs2/b0d45252.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-0c7be2632ca1",
+          "weapon": "Nova",
+          "name": "Windblown",
+          "rarity": "milspec",
+          "basePrice": 0.35,
+          "image": "cs2/ce1d418e.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-c31f180e6a50",
+          "weapon": "Negev",
+          "name": "Prototype",
+          "rarity": "milspec",
+          "basePrice": 0.79,
+          "image": "cs2/0bcfc5c1.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-db4ae843fbd7",
+          "weapon": "Sawed-Off",
+          "name": "Apocalypto",
+          "rarity": "restricted",
+          "basePrice": 2.02,
+          "image": "cs2/beea1592.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-58651a482529",
+          "weapon": "Negev",
+          "name": "Lionfish",
+          "rarity": "restricted",
+          "basePrice": 3.44,
+          "image": "cs2/a44c5dbb.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-85bee1ae1898",
+          "weapon": "Nova",
+          "name": "Wild Six",
+          "rarity": "restricted",
+          "basePrice": 1.96,
+          "image": "cs2/e77eba88.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-f0063cb51e43",
+          "weapon": "MAG-7",
+          "name": "SWAG-7",
+          "rarity": "restricted",
+          "basePrice": 3.33,
+          "image": "cs2/b2fec4f2.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-069a62a128f1",
+          "weapon": "Nova",
+          "name": "Toy Soldier",
+          "rarity": "restricted",
+          "basePrice": 3.23,
+          "image": "cs2/9d064f49.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-56ee85216316",
+          "weapon": "XM1014",
+          "name": "Ziggy",
+          "rarity": "restricted",
+          "basePrice": 4.87,
+          "image": "cs2/3fa247fa.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-9d723cee972d",
+          "weapon": "Sawed-Off",
+          "name": "Devourer",
+          "rarity": "classified",
+          "basePrice": 9.85,
+          "image": "cs2/f5f9663a.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-9a257b12e3fd",
+          "weapon": "Sawed-Off",
+          "name": "Wasteland Princess",
+          "rarity": "classified",
+          "basePrice": 87.65,
+          "image": "cs2/54aeaf0e.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-064fed483cd7",
+          "weapon": "Nova",
+          "name": "Antique",
+          "rarity": "classified",
+          "basePrice": 38.68,
+          "image": "cs2/b700a49b.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-d0090217a5a4",
+          "weapon": "Nova",
+          "name": "Hyper Beast",
+          "rarity": "classified",
+          "basePrice": 36.31,
+          "image": "cs2/87629261.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-6f81f65a9d91",
+          "weapon": "Sawed-Off",
+          "name": "Kiss♥Love",
+          "rarity": "classified",
+          "basePrice": 5.12,
+          "image": "cs2/b6a9b0de.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-daae504f859c",
+          "weapon": "XM1014",
+          "name": "Entombed",
+          "rarity": "classified",
+          "basePrice": 6.82,
+          "image": "cs2/be41608e.webp",
+          "isSticker": false
+        }
+      ]
+    },
+    {
+      "id": "bm_custom_smg",
+      "name": "Кейс «Перехват»",
+      "subtitle": "Пистолеты-пулемёты",
+      "category": "black_market",
+      "price": 18.5,
+      "image": "market-variant/cs2/9140470b.webp",
+      "accentColor": "#9174BD",
+      "items": [
+        {
+          "id": "skin-c01d561550ed",
+          "weapon": "P90",
+          "name": "Asiimov",
+          "rarity": "covert",
+          "basePrice": 259.38,
+          "image": "cs2/f3be4e14.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-46bae9d6c6b0",
+          "weapon": "MAC-10",
+          "name": "Stalker",
+          "rarity": "covert",
+          "basePrice": 150.6,
+          "image": "cs2/69b615e1.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-feae180c4968",
+          "weapon": "MP9",
+          "name": "Starlight Protector",
+          "rarity": "covert",
+          "basePrice": 31.64,
+          "image": "cs2/ca512cc8.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-d11a70424dd7",
+          "weapon": "MP7",
+          "name": "Bloodsport",
+          "rarity": "covert",
+          "basePrice": 46.08,
+          "image": "cs2/5bc3ed24.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-8599a25e2c67",
+          "weapon": "PP-Bizon",
+          "name": "Judgement of Anubis",
+          "rarity": "covert",
+          "basePrice": 75.67,
+          "image": "cs2/c9815a65.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-bb6ba9602776",
+          "weapon": "MAC-10",
+          "name": "Neon Rider",
+          "rarity": "covert",
+          "basePrice": 67.5,
+          "image": "cs2/aadaf2b1.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-aba458e888aa",
+          "weapon": "PP-Bizon",
+          "name": "Runic",
+          "rarity": "milspec",
+          "basePrice": 0.73,
+          "image": "cs2/a1ccf15e.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-cfdaf2a78083",
+          "weapon": "UMP-45",
+          "name": "Oscillator",
+          "rarity": "milspec",
+          "basePrice": 0.22,
+          "image": "cs2/4ab2efe7.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-d536309c3714",
+          "weapon": "MP5-SD",
+          "name": "Desert Strike",
+          "rarity": "milspec",
+          "basePrice": 0.56,
+          "image": "cs2/0bd4d25c.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-1541026f04e1",
+          "weapon": "MAC-10",
+          "name": "Whitefish",
+          "rarity": "milspec",
+          "basePrice": 0.53,
+          "image": "cs2/e668da11.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-5c41a3861543",
+          "weapon": "MP7",
+          "name": "Mischief",
+          "rarity": "milspec",
+          "basePrice": 0.46,
+          "image": "cs2/1da20e0b.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-b37ee36feb54",
+          "weapon": "P90",
+          "name": "Off World",
+          "rarity": "milspec",
+          "basePrice": 0.31,
+          "image": "cs2/31d720f1.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-640691d10403",
+          "weapon": "MP5-SD",
+          "name": "Gauss",
+          "rarity": "restricted",
+          "basePrice": 1.61,
+          "image": "cs2/56b9e4d9.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-b720620ba156",
+          "weapon": "UMP-45",
+          "name": "Moonrise",
+          "rarity": "restricted",
+          "basePrice": 2.58,
+          "image": "cs2/a453a07f.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-a4ca18460f2c",
+          "weapon": "UMP-45",
+          "name": "Arctic Wolf",
+          "rarity": "restricted",
+          "basePrice": 2.58,
+          "image": "cs2/9a76c3f5.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-5bd6cfc7249e",
+          "weapon": "MAC-10",
+          "name": "Pipe Down",
+          "rarity": "restricted",
+          "basePrice": 3.46,
+          "image": "cs2/08a642bf.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-30b1165ab5bc",
+          "weapon": "MP7",
+          "name": "Powercore",
+          "rarity": "restricted",
+          "basePrice": 2.48,
+          "image": "cs2/1bf1bd95.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-679351fdbe47",
+          "weapon": "MP9",
+          "name": "Goo",
+          "rarity": "restricted",
+          "basePrice": 4.2,
+          "image": "cs2/ce264382.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-da401ae2ca2e",
+          "weapon": "P90",
+          "name": "Emerald Dragon",
+          "rarity": "classified",
+          "basePrice": 249.91,
+          "image": "cs2/726edc79.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-6772919e8e84",
+          "weapon": "P90",
+          "name": "Shallow Grave",
+          "rarity": "classified",
+          "basePrice": 120.71,
+          "image": "cs2/63e55f8b.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-91abb2db43b7",
+          "weapon": "P90",
+          "name": "Trigon",
+          "rarity": "classified",
+          "basePrice": 49.29,
+          "image": "cs2/858b711f.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-87390b8680ce",
+          "weapon": "MAC-10",
+          "name": "Toybox",
+          "rarity": "classified",
+          "basePrice": 52.19,
+          "image": "cs2/3af22e71.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-5b44cad3a5da",
+          "weapon": "MP7",
+          "name": "Nemesis",
+          "rarity": "classified",
+          "basePrice": 18.56,
+          "image": "cs2/98e0d847.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-169fc42e8d8a",
+          "weapon": "MP5-SD",
+          "name": "Oxide Oasis",
+          "rarity": "classified",
+          "basePrice": 28.36,
+          "image": "cs2/e5e4a432.webp",
+          "isSticker": false
+        }
+      ]
+    },
+    {
+      "id": "bm_custom_marksman",
+      "name": "Кейс «Дальний рубеж»",
+      "subtitle": "Снайперские винтовки",
+      "category": "black_market",
+      "price": 29.5,
+      "image": "market-variant/cs2/fad93f79.webp",
+      "accentColor": "#9174BD",
+      "items": [
+        {
+          "id": "skin-67b936c9cb52",
+          "weapon": "AWP",
+          "name": "Man-o'-war",
+          "rarity": "covert",
+          "basePrice": 80.84,
+          "image": "cs2/ed479279.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-69390026d135",
+          "weapon": "AWP",
+          "name": "Lightning Strike",
+          "rarity": "covert",
+          "basePrice": 875.7,
+          "image": "cs2/9f7dceb6.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-cfaaa2fab447",
+          "weapon": "AWP",
+          "name": "Oni Taiji",
+          "rarity": "covert",
+          "basePrice": 836.09,
+          "image": "cs2/96ac504d.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-bb633c21fc25",
+          "weapon": "AWP",
+          "name": "Asiimov",
+          "rarity": "covert",
+          "basePrice": 180.18,
+          "image": "cs2/1174d76b.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-f8cd1aa7fa55",
+          "weapon": "AWP",
+          "name": "Containment Breach",
+          "rarity": "covert",
+          "basePrice": 185.5,
+          "image": "cs2/e3763511.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-f787cc672771",
+          "weapon": "AWP",
+          "name": "Hyper Beast",
+          "rarity": "covert",
+          "basePrice": 75.03,
+          "image": "cs2/fd77c673.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-278adf18c50e",
+          "weapon": "AWP",
+          "name": "Graphite",
+          "rarity": "classified",
+          "basePrice": 232.07,
+          "image": "cs2/2bc8d9de.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-f2cdadd8b557",
+          "weapon": "AWP",
+          "name": "Elite Build",
+          "rarity": "classified",
+          "basePrice": 24.76,
+          "image": "cs2/7db678e8.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-9a2cefa49e12",
+          "weapon": "SCAR-20",
+          "name": "Bloodsport",
+          "rarity": "classified",
+          "basePrice": 12.76,
+          "image": "cs2/12a5931e.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-bc6a17b8b04c",
+          "weapon": "SCAR-20",
+          "name": "Cyrex",
+          "rarity": "classified",
+          "basePrice": 65.58,
+          "image": "cs2/ea45c742.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-eba70ef89c7b",
+          "weapon": "SSG 08",
+          "name": "Bloodshot",
+          "rarity": "classified",
+          "basePrice": 22.32,
+          "image": "cs2/04592e8b.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-32bcc9d7f929",
+          "weapon": "SSG 08",
+          "name": "Turbo Peek",
+          "rarity": "classified",
+          "basePrice": 35.01,
+          "image": "cs2/456767c9.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-ded653e7bd24",
+          "weapon": "SSG 08",
+          "name": "Abyss",
+          "rarity": "milspec",
+          "basePrice": 3.33,
+          "image": "cs2/d44448d1.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-6d203a8fcdb1",
+          "weapon": "SSG 08",
+          "name": "Slashed",
+          "rarity": "milspec",
+          "basePrice": 2.04,
+          "image": "cs2/21ac5319.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-f09be63883f9",
+          "weapon": "SSG 08",
+          "name": "Necropos",
+          "rarity": "milspec",
+          "basePrice": 2.92,
+          "image": "cs2/4e236ffe.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-c7f19d69db98",
+          "weapon": "G3SG1",
+          "name": "Black Sand",
+          "rarity": "milspec",
+          "basePrice": 1.39,
+          "image": "cs2/8c9cb7de.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-6bff4afdb6f2",
+          "weapon": "SCAR-20",
+          "name": "Torn",
+          "rarity": "milspec",
+          "basePrice": 1.76,
+          "image": "cs2/dbcbdce5.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-4b59a9ff63bf",
+          "weapon": "G3SG1",
+          "name": "Keeping Tabs",
+          "rarity": "milspec",
+          "basePrice": 1.4,
+          "image": "cs2/fe192316.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-00b8673938d7",
+          "weapon": "G3SG1",
+          "name": "Stinger",
+          "rarity": "restricted",
+          "basePrice": 36.91,
+          "image": "cs2/4247b362.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-aeb0591ce152",
+          "weapon": "SSG 08",
+          "name": "Parallax",
+          "rarity": "restricted",
+          "basePrice": 11.18,
+          "image": "cs2/61a376d6.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-d6cf8565026b",
+          "weapon": "AWP",
+          "name": "Atheris",
+          "rarity": "restricted",
+          "basePrice": 3.05,
+          "image": "cs2/e4947d95.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-860a0652d07a",
+          "weapon": "AWP",
+          "name": "PAW",
+          "rarity": "restricted",
+          "basePrice": 3.13,
+          "image": "cs2/d53eba8e.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-78882aeeb9a7",
+          "weapon": "AWP",
+          "name": "Phobos",
+          "rarity": "restricted",
+          "basePrice": 3.01,
+          "image": "cs2/530ff9bf.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-c97e27944006",
+          "weapon": "AWP",
+          "name": "Worm God",
+          "rarity": "restricted",
+          "basePrice": 3.76,
+          "image": "cs2/83d04754.webp",
+          "isSticker": false
+        },
+        {
+          "id": "bm_awp_dlore",
+          "weapon": "AWP",
+          "name": "Dragon Lore (История о драконе)",
+          "rarity": "gold",
+          "basePrice": 8500,
+          "image": "cs2/dbe090f8.webp",
+          "isSticker": false
+        },
+        {
+          "id": "bm_awp_gungnir",
+          "weapon": "AWP",
+          "name": "Gungnir (Гунгнир)",
+          "rarity": "gold",
+          "basePrice": 6400,
+          "image": "cs2/331e4610.webp",
+          "isSticker": false
+        }
+      ]
+    },
+    {
+      "id": "bm_custom_rifles",
+      "name": "Кейс «Арсенал»",
+      "subtitle": "Штурмовые винтовки",
+      "category": "black_market",
+      "price": 32.5,
+      "image": "market-variant/cs2/853ceafb.webp",
+      "accentColor": "#9174BD",
+      "items": [
+        {
+          "id": "skin-2599a8720f89",
+          "weapon": "AK-47",
+          "name": "Fire Serpent",
+          "rarity": "covert",
+          "basePrice": 972.12,
+          "image": "cs2/0fac5dd7.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-01d7c60eddbb",
+          "weapon": "M4A4",
+          "name": "Buzz Kill",
+          "rarity": "covert",
+          "basePrice": 650.94,
+          "image": "cs2/c792c26b.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-0ae3586c85da",
+          "weapon": "M4A1-S",
+          "name": "Cyrex",
+          "rarity": "covert",
+          "basePrice": 398.04,
+          "image": "cs2/3b08bee1.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-370dfd3911e0",
+          "weapon": "AUG",
+          "name": "Chameleon",
+          "rarity": "covert",
+          "basePrice": 156.24,
+          "image": "cs2/30685ea8.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-b14c9f234bc5",
+          "weapon": "AK-47",
+          "name": "Vulcan",
+          "rarity": "covert",
+          "basePrice": 216.15,
+          "image": "cs2/e388efeb.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-e3516262b49a",
+          "weapon": "M4A4",
+          "name": "Desert-Strike",
+          "rarity": "covert",
+          "basePrice": 334.08,
+          "image": "cs2/24bad21a.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-8737ccb056e6",
+          "weapon": "FAMAS",
+          "name": "Sergeant",
+          "rarity": "restricted",
+          "basePrice": 7.13,
+          "image": "cs2/11359920.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-421b4d58b3c3",
+          "weapon": "AUG",
+          "name": "Torque",
+          "rarity": "restricted",
+          "basePrice": 13.4,
+          "image": "cs2/82e8a300.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-24b781ebda0e",
+          "weapon": "FAMAS",
+          "name": "Valence",
+          "rarity": "restricted",
+          "basePrice": 11,
+          "image": "cs2/341b18b4.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-fbda3c593717",
+          "weapon": "AK-47",
+          "name": "Rat Rod",
+          "rarity": "restricted",
+          "basePrice": 11.14,
+          "image": "cs2/49ea36f9.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-11c6b11248f9",
+          "weapon": "AUG",
+          "name": "Arctic Wolf",
+          "rarity": "restricted",
+          "basePrice": 9.8,
+          "image": "cs2/de269f61.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-3a2e0cdd5472",
+          "weapon": "FAMAS",
+          "name": "ZX Spectron",
+          "rarity": "restricted",
+          "basePrice": 8.04,
+          "image": "cs2/caff3756.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-5fd3ee42a6c4",
+          "weapon": "AK-47",
+          "name": "Case Hardened",
+          "rarity": "classified",
+          "basePrice": 311.14,
+          "image": "cs2/a1b6630c.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-99def93a5fe2",
+          "weapon": "Galil AR",
+          "name": "Sugar Rush",
+          "rarity": "classified",
+          "basePrice": 139.79,
+          "image": "cs2/7b0a571b.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-12d0c696aacd",
+          "weapon": "M4A4",
+          "name": "Hellfire",
+          "rarity": "classified",
+          "basePrice": 144.34,
+          "image": "cs2/3770bcfe.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-ea2876c00b6b",
+          "weapon": "FAMAS",
+          "name": "Mecha Industries",
+          "rarity": "classified",
+          "basePrice": 82.6,
+          "image": "cs2/02f9940d.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-91a429af4a60",
+          "weapon": "AK-47",
+          "name": "Redline",
+          "rarity": "classified",
+          "basePrice": 34.53,
+          "image": "cs2/c1abaebf.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-196d87753c91",
+          "weapon": "M4A1-S",
+          "name": "Atomic Alloy",
+          "rarity": "classified",
+          "basePrice": 41.26,
+          "image": "cs2/da83061e.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-679e953fac9d",
+          "weapon": "SG 553",
+          "name": "Ultraviolet",
+          "rarity": "milspec",
+          "basePrice": 34.39,
+          "image": "cs2/fc700697.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-2d74b85300d2",
+          "weapon": "SG 553",
+          "name": "Wave Spray",
+          "rarity": "milspec",
+          "basePrice": 8.25,
+          "image": "cs2/99540bb8.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-9dc89a8890a8",
+          "weapon": "Galil AR",
+          "name": "Shattered",
+          "rarity": "milspec",
+          "basePrice": 11.93,
+          "image": "cs2/c136e258.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-72470f196aad",
+          "weapon": "FAMAS",
+          "name": "Macabre",
+          "rarity": "milspec",
+          "basePrice": 6.34,
+          "image": "cs2/54f8b2cd.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-c254f71da49b",
+          "weapon": "M4A1-S",
+          "name": "Briefing",
+          "rarity": "milspec",
+          "basePrice": 5.64,
+          "image": "cs2/e8973d83.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-2c0ae1658110",
+          "weapon": "Galil AR",
+          "name": "Black Sand",
+          "rarity": "milspec",
+          "basePrice": 6.41,
+          "image": "cs2/611fde00.webp",
+          "isSticker": false
+        }
+      ]
+    },
+    {
+      "id": "bm_custom_large-caliber",
+      "name": "Кейс «Крупный калибр»",
+      "subtitle": "Desert Eagle и R8",
+      "category": "black_market",
+      "price": 24.5,
+      "image": "market-variant/cs2/965778d6.webp",
+      "accentColor": "#9174BD",
+      "items": [
+        {
+          "id": "skin-87ee5eacc505",
+          "weapon": "Desert Eagle",
+          "name": "Code Red",
+          "rarity": "covert",
+          "basePrice": 43.05,
+          "image": "cs2/6a803366.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-706c54974c2f",
+          "weapon": "Desert Eagle",
+          "name": "Golden Koi",
+          "rarity": "covert",
+          "basePrice": 1096.7,
+          "image": "cs2/27d531d8.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-55623b84dd72",
+          "weapon": "Desert Eagle",
+          "name": "Ocean Drive",
+          "rarity": "covert",
+          "basePrice": 169.11,
+          "image": "cs2/35411638.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-32a30647e564",
+          "weapon": "Desert Eagle",
+          "name": "Printstream",
+          "rarity": "covert",
+          "basePrice": 35.83,
+          "image": "cs2/4b884c84.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-2c0c9abe25f9",
+          "weapon": "R8 Revolver",
+          "name": "Memento",
+          "rarity": "milspec",
+          "basePrice": 2.49,
+          "image": "cs2/ec1b89b4.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-2367a9c28a7f",
+          "weapon": "R8 Revolver",
+          "name": "Night",
+          "rarity": "milspec",
+          "basePrice": 0.81,
+          "image": "cs2/0b0e01ef.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-e8e1c44874c0",
+          "weapon": "R8 Revolver",
+          "name": "Inlay",
+          "rarity": "milspec",
+          "basePrice": 2.43,
+          "image": "cs2/628d2809.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-c97d7ecf1434",
+          "weapon": "Desert Eagle",
+          "name": "Urban DDPAT",
+          "rarity": "milspec",
+          "basePrice": 10.54,
+          "image": "cs2/aba19b80.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-c0b7375a375d",
+          "weapon": "R8 Revolver",
+          "name": "Nitro",
+          "rarity": "milspec",
+          "basePrice": 0.62,
+          "image": "cs2/40b78abc.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-60c7eb4fb624",
+          "weapon": "R8 Revolver",
+          "name": "Desert Brush",
+          "rarity": "milspec",
+          "basePrice": 5,
+          "image": "cs2/1cd839ee.webp",
+          "isSticker": false
+        },
+        {
+          "id": "bm_deagle_blaze",
+          "weapon": "Desert Eagle",
+          "name": "Blaze (Пламя)",
+          "rarity": "restricted",
+          "basePrice": 145,
+          "image": "cs2/de90a50a.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-dcb95b6f2246",
+          "weapon": "Desert Eagle",
+          "name": "Hand Cannon",
+          "rarity": "restricted",
+          "basePrice": 74.24,
+          "image": "cs2/b597cee1.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-f1184959b60b",
+          "weapon": "R8 Revolver",
+          "name": "Banana Cannon",
+          "rarity": "restricted",
+          "basePrice": 1.61,
+          "image": "cs2/2b120172.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-ab0f49fac59d",
+          "weapon": "R8 Revolver",
+          "name": "Crazy 8",
+          "rarity": "restricted",
+          "basePrice": 2.3,
+          "image": "cs2/e26a48f7.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-337794166cad",
+          "weapon": "Desert Eagle",
+          "name": "Trigger Discipline",
+          "rarity": "restricted",
+          "basePrice": 1.96,
+          "image": "cs2/28479ffb.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-2a0e222beb58",
+          "weapon": "Desert Eagle",
+          "name": "Light Rail",
+          "rarity": "restricted",
+          "basePrice": 2.36,
+          "image": "cs2/da55c08b.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-ec1689ee3e4c",
+          "weapon": "Desert Eagle",
+          "name": "Conspiracy",
+          "rarity": "classified",
+          "basePrice": 74.63,
+          "image": "cs2/c21f5bb5.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-3fd39ac4ec6f",
+          "weapon": "Desert Eagle",
+          "name": "Kumicho Dragon",
+          "rarity": "classified",
+          "basePrice": 46.35,
+          "image": "cs2/a9dddcb0.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-4d9b6a2f7a10",
+          "weapon": "Desert Eagle",
+          "name": "Fennec Fox",
+          "rarity": "classified",
+          "basePrice": 17.67,
+          "image": "cs2/91baa134.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-1a044032aec8",
+          "weapon": "R8 Revolver",
+          "name": "Skull Crusher",
+          "rarity": "classified",
+          "basePrice": 10.14,
+          "image": "cs2/d943d570.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-a79b5b4ad623",
+          "weapon": "Desert Eagle",
+          "name": "Mecha Industries",
+          "rarity": "classified",
+          "basePrice": 9.7,
+          "image": "cs2/56658133.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-4cb968c36e88",
+          "weapon": "R8 Revolver",
+          "name": "Llama Cannon",
+          "rarity": "classified",
+          "basePrice": 19.51,
+          "image": "cs2/f571420f.webp",
+          "isSticker": false
+        }
+      ]
+    },
+    {
+      "id": "bm_custom_night",
+      "name": "Кейс «Ночная смена»",
+      "subtitle": "Компактное оружие",
+      "category": "black_market",
+      "price": 21.5,
+      "image": "market-variant/cs2/4daf0dce.webp",
+      "accentColor": "#9174BD",
+      "items": [
+        {
+          "id": "skin-9c09911caf5c",
+          "weapon": "USP-S",
+          "name": "Black Lotus",
+          "rarity": "milspec",
+          "basePrice": 1.9,
+          "image": "cs2/ad681b0d.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-ad97dc533b07",
+          "weapon": "P250",
+          "name": "Contaminant",
+          "rarity": "milspec",
+          "basePrice": 3.12,
+          "image": "cs2/131789d8.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-c93ccd1731fc",
+          "weapon": "MP5-SD",
+          "name": "Condition Zero",
+          "rarity": "milspec",
+          "basePrice": 3.65,
+          "image": "cs2/6fcc6ecc.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-3bf986f6377c",
+          "weapon": "MAC-10",
+          "name": "Rangeen",
+          "rarity": "milspec",
+          "basePrice": 1.47,
+          "image": "cs2/ca21afd4.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-982f2e59bfda",
+          "weapon": "USP-S",
+          "name": "Torque",
+          "rarity": "milspec",
+          "basePrice": 1.72,
+          "image": "cs2/82d3c89d.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-747c96cb8106",
+          "weapon": "MAC-10",
+          "name": "Indigo",
+          "rarity": "milspec",
+          "basePrice": 12.23,
+          "image": "cs2/3658f8a5.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-46bae9d6c6b0",
+          "weapon": "MAC-10",
+          "name": "Stalker",
+          "rarity": "covert",
+          "basePrice": 150.6,
+          "image": "cs2/69b615e1.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-cf4c11689014",
+          "weapon": "USP-S",
+          "name": "Kill Confirmed",
+          "rarity": "covert",
+          "basePrice": 96.21,
+          "image": "cs2/c5f6d996.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-feae180c4968",
+          "weapon": "MP9",
+          "name": "Starlight Protector",
+          "rarity": "covert",
+          "basePrice": 31.64,
+          "image": "cs2/ca512cc8.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-be37abed2b4d",
+          "weapon": "USP-S",
+          "name": "Printstream",
+          "rarity": "covert",
+          "basePrice": 34.15,
+          "image": "cs2/d7caf6a9.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-7dc4b0b65850",
+          "weapon": "USP-S",
+          "name": "The Traitor",
+          "rarity": "covert",
+          "basePrice": 37.77,
+          "image": "cs2/c6545466.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-491a70af3255",
+          "weapon": "P250",
+          "name": "See Ya Later",
+          "rarity": "covert",
+          "basePrice": 54.66,
+          "image": "cs2/22b9f934.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-803657465fa6",
+          "weapon": "USP-S",
+          "name": "Jawbreaker",
+          "rarity": "classified",
+          "basePrice": 8.15,
+          "image": "cs2/d1301892.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-71be2ee4feeb",
+          "weapon": "P250",
+          "name": "Epicenter",
+          "rarity": "classified",
+          "basePrice": 8.37,
+          "image": "cs2/d98601be.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-5f1071439b89",
+          "weapon": "P250",
+          "name": "Visions",
+          "rarity": "classified",
+          "basePrice": 9.65,
+          "image": "cs2/6c0e16a2.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-6d14d557c648",
+          "weapon": "MP9",
+          "name": "Food Chain",
+          "rarity": "classified",
+          "basePrice": 7.81,
+          "image": "cs2/60b6dacb.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-f5a050fa5280",
+          "weapon": "MAC-10",
+          "name": "Disco Tech",
+          "rarity": "classified",
+          "basePrice": 8.21,
+          "image": "cs2/a2f20c28.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-3901933d5e47",
+          "weapon": "USP-S",
+          "name": "Cortex",
+          "rarity": "classified",
+          "basePrice": 12.33,
+          "image": "cs2/b45c9a10.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-9cd9ae26b864",
+          "weapon": "P250",
+          "name": "Vino Primo",
+          "rarity": "restricted",
+          "basePrice": 3.2,
+          "image": "cs2/f182acca.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-c14e09c62ca0",
+          "weapon": "USP-S",
+          "name": "Orange Anolis",
+          "rarity": "restricted",
+          "basePrice": 18.11,
+          "image": "cs2/ceadf0df.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-af29d4349bcd",
+          "weapon": "MAC-10",
+          "name": "Case Hardened",
+          "rarity": "restricted",
+          "basePrice": 17.78,
+          "image": "cs2/c843d346.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-1328a63c72b5",
+          "weapon": "MAC-10",
+          "name": "Saibā Oni",
+          "rarity": "restricted",
+          "basePrice": 3.19,
+          "image": "cs2/cd25b6d3.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-f3392bb443bc",
+          "weapon": "USP-S",
+          "name": "Ticket to Hell",
+          "rarity": "restricted",
+          "basePrice": 4.21,
+          "image": "cs2/cbb1ef37.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-7815c7fae965",
+          "weapon": "MAC-10",
+          "name": "Sakkaku",
+          "rarity": "restricted",
+          "basePrice": 2.17,
+          "image": "cs2/e6f84eb3.webp",
+          "isSticker": false
+        }
+      ]
+    },
+    {
+      "id": "bm_custom_short-range",
+      "name": "Кейс «Ближний круг»",
+      "subtitle": "Дробовики и пистолеты",
+      "category": "black_market",
+      "price": 14.5,
+      "image": "market-variant/cs2/3652a576.webp",
+      "accentColor": "#9174BD",
+      "items": [
+        {
+          "id": "skin-7127818b09a6",
+          "weapon": "Glock-18",
+          "name": "Neo-Noir",
+          "rarity": "covert",
+          "basePrice": 86.49,
+          "image": "cs2/150b1113.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-5bd16f2599cf",
+          "weapon": "Glock-18",
+          "name": "Gold Toof",
+          "rarity": "covert",
+          "basePrice": 49.08,
+          "image": "cs2/0cb5ba24.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-3596d60709cc",
+          "weapon": "Glock-18",
+          "name": "Bullet Queen",
+          "rarity": "covert",
+          "basePrice": 19.67,
+          "image": "cs2/5302dec0.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-f971772d4996",
+          "weapon": "Five-SeveN",
+          "name": "Angry Mob",
+          "rarity": "covert",
+          "basePrice": 35.81,
+          "image": "cs2/e1926183.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-73cc8d5fcd85",
+          "weapon": "Glock-18",
+          "name": "Wasteland Rebel",
+          "rarity": "covert",
+          "basePrice": 92.82,
+          "image": "cs2/456cdf59.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-06e2ad662c73",
+          "weapon": "Five-SeveN",
+          "name": "Hyper Beast",
+          "rarity": "covert",
+          "basePrice": 673.86,
+          "image": "cs2/53a33c07.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-e09d999344e2",
+          "weapon": "Glock-18",
+          "name": "Bunsen Burner",
+          "rarity": "milspec",
+          "basePrice": 1.87,
+          "image": "cs2/9ba84fa2.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-22079bd55cef",
+          "weapon": "Nova",
+          "name": "Ranger",
+          "rarity": "milspec",
+          "basePrice": 1.34,
+          "image": "cs2/8d5db714.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-175c48cc6d6b",
+          "weapon": "MAG-7",
+          "name": "Silver",
+          "rarity": "milspec",
+          "basePrice": 21.93,
+          "image": "cs2/33625c88.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-5b9f03255b9d",
+          "weapon": "Nova",
+          "name": "Green Apple",
+          "rarity": "milspec",
+          "basePrice": 12.78,
+          "image": "cs2/d57efc51.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-3033f9235a6c",
+          "weapon": "MAG-7",
+          "name": "Navy Sheen",
+          "rarity": "milspec",
+          "basePrice": 0.93,
+          "image": "cs2/448f6c1c.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-119597cef326",
+          "weapon": "Nova",
+          "name": "Army Sheen",
+          "rarity": "milspec",
+          "basePrice": 2.11,
+          "image": "cs2/25b4bca5.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-609ca5fc7896",
+          "weapon": "Tec-9",
+          "name": "Brother",
+          "rarity": "restricted",
+          "basePrice": 1.97,
+          "image": "cs2/909219cb.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-c310cd1bc7ff",
+          "weapon": "Tec-9",
+          "name": "Bamboozle",
+          "rarity": "restricted",
+          "basePrice": 1.43,
+          "image": "cs2/487192eb.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-52971a3886a2",
+          "weapon": "Glock-18",
+          "name": "Moonrise",
+          "rarity": "restricted",
+          "basePrice": 4.13,
+          "image": "cs2/85e139e7.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-85bee1ae1898",
+          "weapon": "Nova",
+          "name": "Wild Six",
+          "rarity": "restricted",
+          "basePrice": 1.96,
+          "image": "cs2/e77eba88.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-f0063cb51e43",
+          "weapon": "MAG-7",
+          "name": "SWAG-7",
+          "rarity": "restricted",
+          "basePrice": 3.33,
+          "image": "cs2/b2fec4f2.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-069a62a128f1",
+          "weapon": "Nova",
+          "name": "Toy Soldier",
+          "rarity": "restricted",
+          "basePrice": 3.23,
+          "image": "cs2/9d064f49.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-cf4887fb0502",
+          "weapon": "Glock-18",
+          "name": "Snack Attack",
+          "rarity": "classified",
+          "basePrice": 36.96,
+          "image": "cs2/ee1e820c.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-2e2b5cf9fae7",
+          "weapon": "Five-SeveN",
+          "name": "Fairy Tale",
+          "rarity": "classified",
+          "basePrice": 40.51,
+          "image": "cs2/3f729bf9.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-c7e68ecd7321",
+          "weapon": "Tec-9",
+          "name": "Remote Control",
+          "rarity": "classified",
+          "basePrice": 21.42,
+          "image": "cs2/b3558c91.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-7ee34568efd6",
+          "weapon": "Five-SeveN",
+          "name": "Fall Hazard",
+          "rarity": "classified",
+          "basePrice": 25.2,
+          "image": "cs2/676f1394.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-6e390882e9a0",
+          "weapon": "Glock-18",
+          "name": "Vogue",
+          "rarity": "classified",
+          "basePrice": 6.5,
+          "image": "cs2/a58c92e7.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-a71a424b6eb1",
+          "weapon": "MAG-7",
+          "name": "Justice",
+          "rarity": "classified",
+          "basePrice": 9.5,
+          "image": "cs2/14fca0fa.webp",
+          "isSticker": false
+        }
+      ]
+    },
+    {
+      "id": "bm_custom_patrol",
+      "name": "Кейс «Патруль»",
+      "subtitle": "Винтовки и пистолеты",
+      "category": "black_market",
+      "price": 25.5,
+      "image": "market-variant/cs2/3a04d27a.webp",
+      "accentColor": "#9174BD",
+      "items": [
+        {
+          "id": "skin-94878071c8d9",
+          "weapon": "Galil AR",
+          "name": "Chatterbox",
+          "rarity": "covert",
+          "basePrice": 72.66,
+          "image": "cs2/d4db70c7.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-370dfd3911e0",
+          "weapon": "AUG",
+          "name": "Chameleon",
+          "rarity": "covert",
+          "basePrice": 156.24,
+          "image": "cs2/30685ea8.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-0305a5aaa4eb",
+          "weapon": "FAMAS",
+          "name": "Roll Cage",
+          "rarity": "covert",
+          "basePrice": 42.87,
+          "image": "cs2/9ec067a9.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-a169fd0b8b16",
+          "weapon": "AUG",
+          "name": "Snake Pit",
+          "rarity": "milspec",
+          "basePrice": 1.64,
+          "image": "cs2/c48fa534.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-373e7e49f479",
+          "weapon": "Galil AR",
+          "name": "Cold Fusion",
+          "rarity": "milspec",
+          "basePrice": 1.43,
+          "image": "cs2/89b1477b.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-4f77cef2d122",
+          "weapon": "P2000",
+          "name": "Grassland",
+          "rarity": "milspec",
+          "basePrice": 13.06,
+          "image": "cs2/96d0b473.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-fb1c2c16ef09",
+          "weapon": "FAMAS",
+          "name": "Faulty Wiring",
+          "rarity": "milspec",
+          "basePrice": 1.07,
+          "image": "cs2/bc20a10c.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-8ec2f49d34a9",
+          "weapon": "Dual Berettas",
+          "name": "Oil Change",
+          "rarity": "milspec",
+          "basePrice": 1.64,
+          "image": "cs2/67d07b12.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-5430f34eb2d8",
+          "weapon": "AUG",
+          "name": "Sweeper",
+          "rarity": "milspec",
+          "basePrice": 1.24,
+          "image": "cs2/38ef3898.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-11c6b11248f9",
+          "weapon": "AUG",
+          "name": "Arctic Wolf",
+          "rarity": "restricted",
+          "basePrice": 9.8,
+          "image": "cs2/de269f61.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-3c3bc3fa44dc",
+          "weapon": "P2000",
+          "name": "Obsidian",
+          "rarity": "restricted",
+          "basePrice": 8.44,
+          "image": "cs2/9a5c69bf.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-3a2e0cdd5472",
+          "weapon": "FAMAS",
+          "name": "ZX Spectron",
+          "rarity": "restricted",
+          "basePrice": 8.04,
+          "image": "cs2/caff3756.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-f6e2834cc427",
+          "weapon": "Dual Berettas",
+          "name": "Dezastre",
+          "rarity": "restricted",
+          "basePrice": 12.52,
+          "image": "cs2/b67208a9.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-3d7cafe33cee",
+          "weapon": "Galil AR",
+          "name": "Stone Cold",
+          "rarity": "restricted",
+          "basePrice": 5.73,
+          "image": "cs2/18824c5d.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-4d0cb66e0e31",
+          "weapon": "FAMAS",
+          "name": "Neural Net",
+          "rarity": "restricted",
+          "basePrice": 5.39,
+          "image": "cs2/1778f298.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-4280698b46ee",
+          "weapon": "AUG",
+          "name": "Momentum",
+          "rarity": "classified",
+          "basePrice": 7.32,
+          "image": "cs2/9274b19d.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-808553c51871",
+          "weapon": "AUG",
+          "name": "Stymphalian",
+          "rarity": "classified",
+          "basePrice": 13.93,
+          "image": "cs2/1c783a7f.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-5af9f375159d",
+          "weapon": "FAMAS",
+          "name": "Eye of Athena",
+          "rarity": "classified",
+          "basePrice": 12.08,
+          "image": "cs2/71ac5092.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-ba00fd57f9ef",
+          "weapon": "AUG",
+          "name": "Syd Mead",
+          "rarity": "classified",
+          "basePrice": 19.61,
+          "image": "cs2/ca76be1f.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-76967e1c919f",
+          "weapon": "P2000",
+          "name": "Imperial Dragon",
+          "rarity": "classified",
+          "basePrice": 15.93,
+          "image": "cs2/e4b58b44.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-cdca99fe25ed",
+          "weapon": "AUG",
+          "name": "Fleet Flock",
+          "rarity": "classified",
+          "basePrice": 14.79,
+          "image": "cs2/8e2ddcc3.webp",
+          "isSticker": false
+        }
+      ]
+    },
+    {
+      "id": "bm_custom_recon",
+      "name": "Кейс «Разведка»",
+      "subtitle": "Винтовки и лёгкое оружие",
+      "category": "black_market",
+      "price": 27.5,
+      "image": "market-variant/cs2/30998fe2.webp",
+      "accentColor": "#9174BD",
+      "items": [
+        {
+          "id": "skin-318f343e125d",
+          "weapon": "SSG 08",
+          "name": "Dragonfire",
+          "rarity": "covert",
+          "basePrice": 628.38,
+          "image": "cs2/6ee4f60d.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-d11a70424dd7",
+          "weapon": "MP7",
+          "name": "Bloodsport",
+          "rarity": "covert",
+          "basePrice": 46.08,
+          "image": "cs2/5bc3ed24.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-9a0273275e44",
+          "weapon": "SSG 08",
+          "name": "Azure Glyph",
+          "rarity": "milspec",
+          "basePrice": 1.32,
+          "image": "cs2/9d985758.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-b7561c6d5220",
+          "weapon": "UMP-45",
+          "name": "Facility Dark",
+          "rarity": "milspec",
+          "basePrice": 0.66,
+          "image": "cs2/76afeb52.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-1b2de32446fe",
+          "weapon": "MP7",
+          "name": "Motherboard",
+          "rarity": "milspec",
+          "basePrice": 0.96,
+          "image": "cs2/cffa8fbe.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-ea40d0b778e0",
+          "weapon": "UMP-45",
+          "name": "Scorched",
+          "rarity": "milspec",
+          "basePrice": 10.19,
+          "image": "cs2/2219fce9.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-4883733d994a",
+          "weapon": "MP7",
+          "name": "Gunsmoke",
+          "rarity": "milspec",
+          "basePrice": 15.44,
+          "image": "cs2/6acd4e28.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-993020f09ddf",
+          "weapon": "SSG 08",
+          "name": "Detour",
+          "rarity": "milspec",
+          "basePrice": 12.26,
+          "image": "cs2/e62bf056.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-162f16955942",
+          "weapon": "UMP-45",
+          "name": "Grand Prix",
+          "rarity": "restricted",
+          "basePrice": 4.33,
+          "image": "cs2/432ac3cd.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-d9516fc63729",
+          "weapon": "SSG 08",
+          "name": "Death's Head",
+          "rarity": "restricted",
+          "basePrice": 44.61,
+          "image": "cs2/73376e6b.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-c80f871a746d",
+          "weapon": "CZ75-Auto",
+          "name": "Tigris",
+          "rarity": "restricted",
+          "basePrice": 24.88,
+          "image": "cs2/a1610e1f.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-205233b2ccee",
+          "weapon": "SG 553",
+          "name": "Pulse",
+          "rarity": "restricted",
+          "basePrice": 13.23,
+          "image": "cs2/5394a10e.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-8defd7296615",
+          "weapon": "MP7",
+          "name": "Impire",
+          "rarity": "restricted",
+          "basePrice": 9.21,
+          "image": "cs2/632c3ff9.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-a16b386af5bb",
+          "weapon": "MP7",
+          "name": "Neon Ply",
+          "rarity": "restricted",
+          "basePrice": 9.07,
+          "image": "cs2/0b4cd656.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-5b44cad3a5da",
+          "weapon": "MP7",
+          "name": "Nemesis",
+          "rarity": "classified",
+          "basePrice": 18.56,
+          "image": "cs2/98e0d847.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-f0772ea6839f",
+          "weapon": "SG 553",
+          "name": "Cyrex",
+          "rarity": "classified",
+          "basePrice": 18.66,
+          "image": "cs2/a02212ce.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-d67bf60c0699",
+          "weapon": "SG 553",
+          "name": "Hazard Pay",
+          "rarity": "classified",
+          "basePrice": 20.07,
+          "image": "cs2/7fda05ab.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-a7e309c3d23a",
+          "weapon": "SG 553",
+          "name": "Integrale",
+          "rarity": "classified",
+          "basePrice": 19.09,
+          "image": "cs2/bd24eb46.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-f0ba928c4c15",
+          "weapon": "UMP-45",
+          "name": "Fade",
+          "rarity": "classified",
+          "basePrice": 49.97,
+          "image": "cs2/a13c461e.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-8610195a9f7f",
+          "weapon": "SSG 08",
+          "name": "Death Strike",
+          "rarity": "classified",
+          "basePrice": 71.58,
+          "image": "cs2/8646b161.webp",
+          "isSticker": false
+        }
+      ]
+    },
+    {
+      "id": "bm_custom_signature",
+      "name": "Кейс «Почерк»",
+      "subtitle": "Редкие покрытия",
+      "category": "black_market",
+      "price": 41.5,
+      "image": "market-variant/cs2/dcfd1281.webp",
+      "accentColor": "#9174BD",
+      "items": [
+        {
+          "id": "skin-f787cc672771",
+          "weapon": "AWP",
+          "name": "Hyper Beast",
+          "rarity": "covert",
+          "basePrice": 75.03,
+          "image": "cs2/fd77c673.webp",
+          "isSticker": false
+        },
+        {
+          "id": "bm_awp_medusa",
+          "weapon": "AWP",
+          "name": "Medusa (Медуза)",
+          "rarity": "covert",
+          "basePrice": 1850,
+          "image": "cs2/a74277f2.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-4f8d99d09ded",
+          "weapon": "AWP",
+          "name": "Dragon Lore",
+          "rarity": "covert",
+          "basePrice": 665.62,
+          "image": "cs2/dbe090f8.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-82dc98e09ba6",
+          "weapon": "AK-47",
+          "name": "Inheritance",
+          "rarity": "covert",
+          "basePrice": 32.34,
+          "image": "cs2/6dc7b89f.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-5bd16f2599cf",
+          "weapon": "Glock-18",
+          "name": "Gold Toof",
+          "rarity": "covert",
+          "basePrice": 49.08,
+          "image": "cs2/0cb5ba24.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-aa9558c8a01f",
+          "weapon": "M4A1-S",
+          "name": "Vaporwave",
+          "rarity": "covert",
+          "basePrice": 30.01,
+          "image": "cs2/34bbf1ab.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-91a429af4a60",
+          "weapon": "AK-47",
+          "name": "Redline",
+          "rarity": "classified",
+          "basePrice": 34.53,
+          "image": "cs2/c1abaebf.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-196d87753c91",
+          "weapon": "M4A1-S",
+          "name": "Atomic Alloy",
+          "rarity": "classified",
+          "basePrice": 41.26,
+          "image": "cs2/da83061e.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-3fd39ac4ec6f",
+          "weapon": "Desert Eagle",
+          "name": "Kumicho Dragon",
+          "rarity": "classified",
+          "basePrice": 46.35,
+          "image": "cs2/a9dddcb0.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-cf4887fb0502",
+          "weapon": "Glock-18",
+          "name": "Snack Attack",
+          "rarity": "classified",
+          "basePrice": 36.96,
+          "image": "cs2/ee1e820c.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-1e9f98a04b79",
+          "weapon": "AK-47",
+          "name": "Frontside Misty",
+          "rarity": "classified",
+          "basePrice": 26.05,
+          "image": "cs2/4e520eab.webp",
+          "isSticker": false
+        },
+        {
+          "id": "bm_m4_hotrod",
+          "weapon": "M4A1-S",
+          "name": "Hot Rod (Хот-род)",
+          "rarity": "classified",
+          "basePrice": 420,
+          "image": "cs2/d5c44169.webp",
+          "isSticker": false
+        },
+        {
+          "id": "bm_s1",
+          "weapon": "M4A1-S",
+          "name": "Printstream",
+          "rarity": "milspec",
+          "basePrice": 38,
+          "image": "cs2/a004310d.webp",
+          "isSticker": false
+        },
+        {
+          "id": "bm_s2",
+          "weapon": "AK-47",
+          "name": "Inheritance",
+          "rarity": "milspec",
+          "basePrice": 46,
+          "image": "cs2/6dc7b89f.webp",
+          "isSticker": false
+        },
+        {
+          "id": "kg_0",
+          "weapon": "AK-47",
+          "name": "Case Hardened",
+          "rarity": "milspec",
+          "basePrice": 65,
+          "image": "cs2/a1b6630c.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-41f71f1a5f50",
+          "weapon": "M4A1-S",
+          "name": "Mud-Spec",
+          "rarity": "milspec",
+          "basePrice": 0.79,
+          "image": "cs2/4276f596.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-80cb7aad6895",
+          "weapon": "AK-47",
+          "name": "Steel Delta",
+          "rarity": "milspec",
+          "basePrice": 1.22,
+          "image": "cs2/c16e4547.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-c97d7ecf1434",
+          "weapon": "Desert Eagle",
+          "name": "Urban DDPAT",
+          "rarity": "milspec",
+          "basePrice": 10.54,
+          "image": "cs2/aba19b80.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-e31ccc486589",
+          "weapon": "M4A1-S",
+          "name": "Bright Water",
+          "rarity": "restricted",
+          "basePrice": 87.28,
+          "image": "cs2/75938936.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-b54386e7c78c",
+          "weapon": "AK-47",
+          "name": "Orbit Mk01",
+          "rarity": "restricted",
+          "basePrice": 51.29,
+          "image": "cs2/62122bc2.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-3795f6827a11",
+          "weapon": "M4A1-S",
+          "name": "Flashback",
+          "rarity": "restricted",
+          "basePrice": 26.49,
+          "image": "cs2/93d9648a.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-71b2f3cff45c",
+          "weapon": "Glock-18",
+          "name": "Royal Legion",
+          "rarity": "restricted",
+          "basePrice": 5.67,
+          "image": "cs2/1b0bcd8f.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-fbda3c593717",
+          "weapon": "AK-47",
+          "name": "Rat Rod",
+          "rarity": "restricted",
+          "basePrice": 11.14,
+          "image": "cs2/49ea36f9.webp",
+          "isSticker": false
+        },
+        {
+          "id": "bm_deagle_blaze",
+          "weapon": "Desert Eagle",
+          "name": "Blaze (Пламя)",
+          "rarity": "restricted",
+          "basePrice": 145,
+          "image": "cs2/de90a50a.webp",
+          "isSticker": false
+        },
+        {
+          "id": "bm_awp_gungnir",
+          "weapon": "AWP",
+          "name": "Gungnir (Гунгнир)",
+          "rarity": "gold",
+          "basePrice": 6400,
+          "image": "cs2/331e4610.webp",
+          "isSticker": false
+        },
+        {
+          "id": "bm_awp_dlore",
+          "weapon": "AWP",
+          "name": "Dragon Lore (История о драконе)",
+          "rarity": "gold",
+          "basePrice": 8500,
+          "image": "cs2/dbe090f8.webp",
+          "isSticker": false
+        }
+      ]
+    },
+    {
+      "id": "bm_custom_vault",
+      "name": "Кейс «Частный сейф»",
+      "subtitle": "Ножи и перчатки",
+      "category": "black_market",
+      "price": 175,
+      "image": "market-variant/cs2/4ee6bd7f.webp",
+      "accentColor": "#9174BD",
+      "items": [
+        {
+          "id": "skin-vanilla-weapon_bayonet",
+          "weapon": "★ Bayonet",
+          "name": "Classic",
+          "rarity": "gold",
+          "basePrice": 626.78,
+          "image": "cs2/58b611e0.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-95831ce7c492",
+          "weapon": "★ Bayonet",
+          "name": "Fade",
+          "rarity": "gold",
+          "basePrice": 711.52,
+          "image": "cs2/82d0603f.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-8084beee1235",
+          "weapon": "★ Bayonet",
+          "name": "Slaughter",
+          "rarity": "gold",
+          "basePrice": 386.92,
+          "image": "cs2/a4eace8f.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-1a4722df3bb9",
+          "weapon": "★ Bayonet",
+          "name": "Case Hardened",
+          "rarity": "gold",
+          "basePrice": 524.48,
+          "image": "cs2/eec9f81d.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-d90370c635f2",
+          "weapon": "★ Bayonet",
+          "name": "Night",
+          "rarity": "gold",
+          "basePrice": 913.94,
+          "image": "cs2/fad7f7f8.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-vanilla-weapon_knife_butterfly",
+          "weapon": "★ Butterfly Knife",
+          "name": "Classic",
+          "rarity": "gold",
+          "basePrice": 1242.71,
+          "image": "cs2/0044cfc1.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-6656ae9270b9",
+          "weapon": "★ Butterfly Knife",
+          "name": "Fade",
+          "rarity": "gold",
+          "basePrice": 1580.61,
+          "image": "cs2/4b5118fe.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-6c3fbb89c658",
+          "weapon": "★ Butterfly Knife",
+          "name": "Crimson Web",
+          "rarity": "gold",
+          "basePrice": 1748.06,
+          "image": "cs2/17d57f5c.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-eae7c10fa54f",
+          "weapon": "★ Butterfly Knife",
+          "name": "Slaughter",
+          "rarity": "gold",
+          "basePrice": 1701.35,
+          "image": "cs2/7e1b2fe1.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-688d607e4dec",
+          "weapon": "★ Butterfly Knife",
+          "name": "Case Hardened",
+          "rarity": "gold",
+          "basePrice": 1987.09,
+          "image": "cs2/2d9e24f0.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-vanilla-weapon_knife_tactical",
+          "weapon": "★ Huntsman Knife",
+          "name": "Classic",
+          "rarity": "gold",
+          "basePrice": 597.74,
+          "image": "cs2/468d9f0c.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-85ba0d17a1f9",
+          "weapon": "★ Huntsman Knife",
+          "name": "Fade",
+          "rarity": "gold",
+          "basePrice": 888.28,
+          "image": "cs2/815b0b94.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-50822c2f44f9",
+          "weapon": "★ Huntsman Knife",
+          "name": "Crimson Web",
+          "rarity": "gold",
+          "basePrice": 1293.26,
+          "image": "cs2/1a0b3d97.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-2cab831d314a",
+          "weapon": "★ Huntsman Knife",
+          "name": "Slaughter",
+          "rarity": "gold",
+          "basePrice": 1226.4,
+          "image": "cs2/eb13bd60.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-a4164e883655",
+          "weapon": "★ Huntsman Knife",
+          "name": "Case Hardened",
+          "rarity": "gold",
+          "basePrice": 949.69,
+          "image": "cs2/849746f2.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-vanilla-weapon_knife_survival_bowie",
+          "weapon": "★ Bowie Knife",
+          "name": "Classic",
+          "rarity": "gold",
+          "basePrice": 372.67,
+          "image": "cs2/f8e081c8.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-7c39e61388c9",
+          "weapon": "★ Bowie Knife",
+          "name": "Fade",
+          "rarity": "gold",
+          "basePrice": 730.87,
+          "image": "cs2/1bbbefbd.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-9309cf0662b7",
+          "weapon": "★ Bowie Knife",
+          "name": "Crimson Web",
+          "rarity": "gold",
+          "basePrice": 638.32,
+          "image": "cs2/6cfb6b35.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-5f746d4751f8",
+          "weapon": "★ Bowie Knife",
+          "name": "Slaughter",
+          "rarity": "gold",
+          "basePrice": 934.69,
+          "image": "cs2/aae17a86.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-d9107881b157",
+          "weapon": "★ Bowie Knife",
+          "name": "Case Hardened",
+          "rarity": "gold",
+          "basePrice": 479.44,
+          "image": "cs2/506e5b0b.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-vanilla-weapon_knife_push",
+          "weapon": "★ Shadow Daggers",
+          "name": "Classic",
+          "rarity": "gold",
+          "basePrice": 351.58,
+          "image": "cs2/a254d37c.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-e3745c88f2ca",
+          "weapon": "★ Shadow Daggers",
+          "name": "Fade",
+          "rarity": "gold",
+          "basePrice": 527.51,
+          "image": "cs2/e1b765bc.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-9d5772347e88",
+          "weapon": "★ Shadow Daggers",
+          "name": "Crimson Web",
+          "rarity": "gold",
+          "basePrice": 280.49,
+          "image": "cs2/7c531c93.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-7741632caeaf",
+          "weapon": "★ Shadow Daggers",
+          "name": "Slaughter",
+          "rarity": "gold",
+          "basePrice": 260.39,
+          "image": "cs2/9c77e068.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-fa4c00780e2c",
+          "weapon": "★ Shadow Daggers",
+          "name": "Case Hardened",
+          "rarity": "gold",
+          "basePrice": 461.71,
+          "image": "cs2/c3d24f59.webp",
+          "isSticker": false
+        },
+        {
+          "id": "skin-vanilla-weapon_knife_falchion",
+          "weapon": "★ Falchion Knife",
+          "name": "Classic",
+          "rarity": "gold",
+          "basePrice": 227.97,
+          "image": "cs2/64b3f83b.webp",
+          "isSticker": false
+        },
+        {
+          "id": "kg_1",
+          "weapon": "★ Karambit",
+          "name": "Fade (Градиент)",
+          "rarity": "covert",
+          "basePrice": 2400,
+          "image": "cs2/f6ad5ebe.webp",
+          "isSticker": false
+        },
+        {
+          "id": "kg_5",
+          "weapon": "★ Sport Gloves",
+          "name": "Vice (Порок)",
+          "rarity": "covert",
+          "basePrice": 1950,
+          "image": "cs2/d2e6ce49.webp",
+          "isSticker": false
+        },
+        {
+          "id": "kg_8",
+          "weapon": "★ Kukri Knife",
+          "name": "Fade (Градиент)",
+          "rarity": "restricted",
+          "basePrice": 240,
+          "image": "cs2/1b29e09b.webp",
+          "isSticker": false
+        },
+        {
+          "id": "kg_4",
+          "weapon": "★ M9 Bayonet",
+          "name": "Crimson Web",
+          "rarity": "classified",
+          "basePrice": 780,
+          "image": "cs2/f25d331c.webp",
+          "isSticker": false
+        },
+        {
+          "id": "kg_9",
+          "weapon": "★ Talon Knife",
+          "name": "Fade (Градиент)",
+          "rarity": "classified",
+          "basePrice": 620,
+          "image": "cs2/b33596ba.webp",
+          "isSticker": false
+        }
+      ]
     }
   ],
   "agents": [

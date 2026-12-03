@@ -20,7 +20,7 @@ export interface CS2Agent {
   image: string;
 }
 
-export type CaseBattleMode = 'clutch' | 'terminal' | 'reverse' | 'shared';
+export type CaseBattleMode = 'normal' | 'clutch' | 'terminal' | 'reverse' | 'shared';
 
 export type CaseBattleFormat = '1v1' | '1v1v1' | '2v2';
 
@@ -112,6 +112,7 @@ export interface InventoryItem {
   stickers: AppliedSticker[];
   price: number;
   obtainedAt: number;
+  sourceLabel?: string;
   isLocked?: boolean;
   marketTrend?: {
     trendPct: number;

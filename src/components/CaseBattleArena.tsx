@@ -1,13 +1,16 @@
-import { CatalogImage } from "./CatalogImage";
-import React, { useEffect, useRef, useState } from 'react';
+import { CatalogImage, prepareCatalogImages } from './CatalogImage';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
+  Easing,
   Modal,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import {
@@ -22,18 +25,36 @@ import { INITIAL_CASES as CS2_CASES, rollSkinFromCase } from '../data/cs2Databas
 import { playClickSound, playDropSound, playTickSound } from '../utils/soundManager';
 import { THEMES } from './LiquidGlassUI';
 
+export interface BattleScenario {
+  name: string;
+  caseIds: string[];
+  format: CaseBattleFormat;
+  mode: CaseBattleMode;
+  fast: boolean;
+}
+
+export interface BattleRecord extends BattleScenario {
+  ruleExplanation?: string;
+  id: string;
+  date: number;
+  cost: number;
+  participants: BattleParticipant[];
+  summary: { playerWon: boolean; title: string; subtitle: string };
+}
+
 interface CaseBattleArenaProps {
+  history: BattleRecord[];
+  scenarios: BattleScenario[];
+  onSaveScenario: (scenario: BattleScenario) => void;
   balance: number;
   themeMode: ThemeMode;
   defaultFastSpin: boolean;
-  onUpdateBalance: (delta: number) => void;
-  onAddItems: (items: InventoryItem[]) => void;
+  onSaveBattle: (cost: number, bonus: number, items: InventoryItem[], won: boolean, record: BattleRecord) => Promise<boolean>;
   onNotify: (
     title: string,
     message: string,
     type?: 'error' | 'warning' | 'success' | 'info' | 'reward'
   ) => void;
-  onBattlePlayed?: (won: boolean) => void;
   onBack: () => void;
 }
 
@@ -47,7 +68,52 @@ interface BattleParticipant {
   lastDropValue: number;
 }
 
-const BOT_NAMES = ['s1mple_AI', 'donk_Bot', 'm0NESY_AI', 'ZywOo_Bot', 'NiKo_AI'];
+const BOT_NAMES = [
+  'Vector', 'Frost', 'Quartz', 'Atlas', 'Pixel', 'Nova', 'Echo', 'Rook',
+  'Delta', 'Orbit', 'Slate', 'Spark', 'Cinder', 'Drift', 'Kite', 'Sable',
+  'Mica', 'Flint', 'Cipher', 'Glint', 'Moss', 'Sonic', 'Vale', 'Onyx',
+];
+
+function participantScore(participant: BattleParticipant, mode: CaseBattleMode) {
+  if (mode === 'terminal') return participant.lastDropValue;
+  if (mode === 'clutch') return Math.max(0, ...participant.drops.map((item) => item.price));
+  return participant.totalValue;
+}
+const REEL_VISIBLE_TILES = 3;
+const ROOM_FORMATS: CaseBattleFormat[] = ['1v1', '1v1v1', '2v2'];
+const ROOM_MODES: CaseBattleMode[] = ['normal', 'clutch', 'terminal', 'reverse', 'shared'];
+const ROOM_TIERS = [
+  { min: 0, max: 999.99, count: 3 },
+  { min: 1000, max: 1999.99, count: 5 },
+  { min: 2000, max: 2999.99, count: 5 },
+  { min: 10000, max: 19999.99, count: 4 },
+];
+const ROOM_OPTIONS = ROOM_TIERS.map(({ min, max }) => CS2_CASES.flatMap((container) =>
+  Array.from({ length: 50 }, (_, index) => ({
+    container,
+    rounds: index + 1,
+    cost: Math.round(container.price * 100) * (index + 1) / 100,
+  })).filter(({ cost }) => cost >= min && cost <= max)
+));
+
+function pickRandom<T>(items: readonly T[]): T {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+function createBotRoom(tier: number) {
+  const options = ROOM_OPTIONS[tier];
+  const roundLimit = Math.min(...options.map(({ rounds }) => rounds)) + 8;
+  const option = pickRandom(options.filter(({ rounds }) => rounds <= roundLimit));
+  return {
+    tier,
+    host: pickRandom(BOT_NAMES),
+    format: pickRandom(ROOM_FORMATS),
+    mode: pickRandom(ROOM_MODES),
+    cases: Array.from({ length: option.rounds }, () => option.container),
+    cost: option.cost,
+    expiresAt: Date.now() + 25000 + Math.random() * 65000,
+  };
+}
 
 const BATTLE_MODES: {
   id: CaseBattleMode;
@@ -55,9 +121,14 @@ const BATTLE_MODES: {
   desc: string;
 }[] = [
   {
+    id: 'normal',
+    title: 'Обычный',
+    desc: 'Побеждает сторона с наибольшей общей стоимостью предметов за все раунды.',
+  },
+  {
     id: 'clutch',
     title: 'Клатч',
-    desc: 'Побеждает участник с самой высокой общей суммой дропа и забирает все скины.',
+    desc: 'Побеждает сторона, которой выпал самый дорогой отдельный предмет.',
   },
   {
     id: 'terminal',
@@ -80,43 +151,90 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
   balance,
   themeMode,
   defaultFastSpin,
-  onUpdateBalance,
-  onAddItems,
+  onSaveBattle,
+  history,
+  scenarios,
+  onSaveScenario,
   onNotify,
-  onBattlePlayed,
   onBack,
 }) => {
   const theme = THEMES[themeMode] || THEMES.obsidian;
+  const { width: viewportWidth } = useWindowDimensions();
+  const wideLobby = viewportWidth >= 1050;
 
-  const [mode, setMode] = useState<CaseBattleMode>('clutch');
+  const [mode, setMode] = useState<CaseBattleMode>('normal');
   const [format, setFormat] = useState<CaseBattleFormat>('1v1');
   const [fastBattle, setFastBattle] = useState<boolean>(defaultFastSpin);
-  const [selectedCases, setSelectedCases] = useState<CaseContainer[]>([
-    CS2_CASES[0],
-    CS2_CASES[1],
-  ]);
+  const [scenarioName, setScenarioName] = useState('');
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [stage, setStage] = useState<'lobby' | 'setup' | 'review'>('lobby');
+  const [minimumPrice, setMinimumPrice] = useState('');
+  const [maximumPrice, setMaximumPrice] = useState('');
+  const [roomFormat, setRoomFormat] = useState<CaseBattleFormat | null>(null);
+  const [roomRounds, setRoomRounds] = useState<number | null>(null);
+  const [priceAscending, setPriceAscending] = useState(true);
+  const [roomHost, setRoomHost] = useState<string | null>(null);
+  const [botRooms, setBotRooms] = useState(() => ROOM_TIERS.flatMap(
+    ({ count }, tier) => Array.from({ length: ROOM_OPTIONS[tier].length ? count : 0 }, () => createBotRoom(tier))
+  ));
+  const [hidePremiumSlot, setHidePremiumSlot] = useState(() => Math.random() < 0.5);
+  useEffect(() => {
+    if (stage !== 'lobby') return;
+    const refresh = () => {
+      const now = Date.now();
+      setBotRooms((rooms) => rooms.some((room) => room.expiresAt <= now)
+        ? rooms.map((room) => room.expiresAt <= now ? createBotRoom(room.tier) : room)
+        : rooms);
+    };
+    refresh();
+    const timer = setInterval(refresh, 1000);
+    const premiumTimer = setInterval(() => setHidePremiumSlot((hidden) => !hidden), 37000);
+    return () => {
+      clearInterval(timer);
+      clearInterval(premiumTimer);
+    };
+  }, [stage]);
+  const [selectedCases, setSelectedCases] = useState<CaseContainer[]>([]);
   const [casePickerOpen, setCasePickerOpen] = useState<boolean>(false);
 
   const [isRunning, setIsRunning] = useState(false);
   const [currentRound, setCurrentRound] = useState<number>(-1);
+  const [reduceMotion, setReduceMotion] = useState(false);
   const [participants, setParticipants] = useState<BattleParticipant[]>([]);
   const [battleFinished, setBattleFinished] = useState(false);
   const [winnerSummary, setWinnerSummary] = useState<{
     playerWon: boolean;
     title: string;
     subtitle: string;
+    ruleExplanation?: string;
   } | null>(null);
 
-  const spinPulse = useRef(new Animated.Value(0.4)).current;
+  const reelOffset = useRef(new Animated.Value(0)).current;
+  const [reelWidth, setReelWidth] = useState(0);
+  const reelTileWidth = reelWidth / REEL_VISIBLE_TILES;
+  const reelTranslation = useMemo(
+    () => Animated.multiply(reelOffset, reelTileWidth),
+    [reelOffset, reelTileWidth]
+  );
+  const [reels, setReels] = useState<InventoryItem[][]>([]);
+  const reveal = useRef(new Animated.Value(1)).current;
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const battleToken = useRef(0);
 
   useEffect(() => {
     return () => {
+      battleToken.current++;
       timersRef.current.forEach(clearTimeout);
+      reelOffset.stopAnimation();
+      reveal.stopAnimation();
     };
-  }, []);
+  }, [reveal, reelOffset]);
 
   const totalCost = Number(selectedCases.reduce((sum, c) => sum + c.price, 0).toFixed(2));
+  const caseCounts = new Map<string, number>();
+  for (const container of selectedCases) {
+    caseCounts.set(container.id, (caseCounts.get(container.id) ?? 0) + 1);
+  }
   const activeModeInfo = BATTLE_MODES.find((m) => m.id === mode) || BATTLE_MODES[0];
 
   const handleAddCase = (c: CaseContainer, count = 1) => {
@@ -127,21 +245,17 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
     }
     playClickSound();
     const additions = Array.from({ length: count }, () => c);
-    setSelectedCases((prev) => [...prev, ...additions]);
+    setSelectedCases((prev) => prev.length + count <= 50 ? [...prev, ...additions] : prev);
   };
 
   const handleRemoveCase = (index: number) => {
     if (isRunning) return;
-    if (selectedCases.length <= 1) {
-      onNotify('Минимум 1 кейс', 'В битве должен оставаться хотя бы 1 кейс.', 'warning');
-      return;
-    }
     playClickSound();
     setSelectedCases((prev) => prev.filter((_, idx) => idx !== index));
   };
 
-  const startBattle = () => {
-    if (isRunning) return;
+  const startBattle = async () => {
+    if (isRunning || selectedCases.length === 0) return;
     if (balance < totalCost) {
       onNotify(
         'Недостаточно средств',
@@ -151,10 +265,10 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
       return;
     }
 
-    onUpdateBalance(-totalCost);
     playClickSound();
 
-    const bots = [...BOT_NAMES].sort(() => Math.random() - 0.5);
+    const others = BOT_NAMES.filter((name) => name !== roomHost).sort(() => Math.random() - 0.5);
+    const bots = roomHost ? [roomHost, ...others] : others;
     const initialRoster: BattleParticipant[] = [
       {
         id: 'player',
@@ -202,7 +316,7 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
       initialRoster.push(
         {
           id: 'bot_ally',
-          name: `${bots[0]} (Союзник)`,
+          name: `${bots[roomHost ? 1 : 0]} (Союзник)`,
           isPlayer: false,
           team: 'A',
           drops: [],
@@ -211,7 +325,7 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
         },
         {
           id: 'bot_e1',
-          name: bots[1],
+          name: bots[roomHost ? 0 : 1],
           isPlayer: false,
           team: 'B',
           drops: [],
@@ -231,8 +345,22 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
     }
 
     const allRoundDrops: InventoryItem[][] = selectedCases.map((container) =>
-      initialRoster.map(() => rollSkinFromCase(container))
+      initialRoster.map(() => ({ ...rollSkinFromCase(container), sourceLabel: 'Битва кейсов · ' + container.name }))
     );
+
+    const result = calculateBattleResult(initialRoster, allRoundDrops);
+    const record: BattleRecord = {
+      ruleExplanation: activeModeInfo.desc,
+      id: allRoundDrops[0][0].instanceId,
+      date: Date.now(),
+      name: 'Битва кейсов',
+      cost: totalCost,
+      caseIds: selectedCases.map(({ id }) => id),
+      format, mode, fast: fastBattle,
+      participants: result.finalRoster,
+      summary: { playerWon: result.playerWon, title: result.title, subtitle: result.subtitle },
+    };
+    if (!(await onSaveBattle(totalCost, result.bonus, result.items, result.playerWon, record))) return;
 
     setParticipants(initialRoster);
     setBattleFinished(false);
@@ -240,20 +368,44 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
     setIsRunning(true);
     setCurrentRound(0);
 
-    const stepMs = fastBattle ? 850 : 1750;
+    const spinMs = reduceMotion ? 0 : fastBattle ? 780 : 1560;
+    const resultHoldMs = fastBattle ? 340 : 550;
+    const token = ++battleToken.current;
     timersRef.current.forEach(clearTimeout);
     timersRef.current = [];
 
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(spinPulse, { toValue: 1, duration: 350, useNativeDriver: true }),
-        Animated.timing(spinPulse, { toValue: 0.35, duration: 350, useNativeDriver: true }),
-      ])
-    ).start();
+    const prepareRound = async (round: number) => {
+      const lanes = reduceMotion ? [] : allRoundDrops[round].map((drop) => [
+        ...Array.from({ length: 8 }, () => rollSkinFromCase(selectedCases[round])),
+        drop,
+        rollSkinFromCase(selectedCases[round]),
+      ]);
+      await prepareCatalogImages((reduceMotion ? allRoundDrops[round] : lanes.flat()).map(({ image }) => image));
+      return lanes;
+    };
 
-    selectedCases.forEach((_, roundIdx) => {
+    const spinRound = async (roundIdx: number, prepared: ReturnType<typeof prepareRound>) => {
+      const lanes = await prepared;
+      if (battleToken.current !== token) return;
+      setCurrentRound(roundIdx);
+      setReels(lanes);
+      if (!reduceMotion) {
+        reelOffset.setValue(0);
+        Animated.timing(reelOffset, {
+          toValue: -7,
+          duration: spinMs,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }).start();
+      }
+      const nextRound = roundIdx + 1;
+      const next = nextRound < selectedCases.length ? prepareRound(nextRound) : null;
       const t = setTimeout(() => {
         playTickSound();
+        reveal.setValue(reduceMotion ? 1 : 0);
+        if (!reduceMotion) {
+          Animated.timing(reveal, { toValue: 1, duration: 200, useNativeDriver: true }).start();
+        }
         setCurrentRound(roundIdx);
         setParticipants((prev) =>
           prev.map((p, pIdx) => {
@@ -270,18 +422,24 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
             };
           })
         );
-      }, (roundIdx + 1) * stepMs);
+        timersRef.current.push(setTimeout(() => {
+          if (next) {
+            void spinRound(nextRound, next);
+          } else {
+            setReels([]);
+            playDropSound(result.playerWon);
+            setIsRunning(false);
+            setBattleFinished(true);
+            setWinnerSummary({ ...result, ruleExplanation: record.ruleExplanation });
+          }
+        }, resultHoldMs));
+      }, spinMs);
       timersRef.current.push(t);
-    });
-
-    const finishTimer = setTimeout(() => {
-      spinPulse.stopAnimation();
-      finalizeBattle(initialRoster, allRoundDrops);
-    }, selectedCases.length * stepMs + 350);
-    timersRef.current.push(finishTimer);
+    };
+    void spinRound(0, prepareRound(0));
   };
 
-  const finalizeBattle = (
+  const calculateBattleResult = (
     baseRoster: BattleParticipant[],
     allRoundDrops: InventoryItem[][]
   ) => {
@@ -300,28 +458,40 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
     let playerWon = false;
     let title = '';
     let subtitle = '';
+    let bonus = 0;
+    let items: InventoryItem[] = [];
 
     if (mode === 'shared') {
       playerWon = true;
       const equalShare = Number((totalPoolValue / finalRoster.length).toFixed(2));
       const playerOwnDrops = finalRoster[0].drops;
       const bonusCash = Number(Math.max(0, equalShare - finalRoster[0].totalValue).toFixed(2));
-      onAddItems(playerOwnDrops);
-      if (bonusCash > 0) onUpdateBalance(bonusCash);
+      items = playerOwnDrops;
+      bonus = bonusCash;
       title = 'Общий дроп разделён поровну';
       subtitle = `Общий банк: $${totalPoolValue.toFixed(2)} • Ваша доля: $${equalShare.toFixed(2)}`;
+    } else if (mode === 'normal' && (
+      format === '2v2'
+        ? Math.round(finalRoster.filter((p) => p.team === 'A').reduce((sum, p) => sum + p.totalValue, 0) * 100) ===
+          Math.round(finalRoster.filter((p) => p.team === 'B').reduce((sum, p) => sum + p.totalValue, 0) * 100)
+        : finalRoster.filter((p) => p.totalValue === Math.max(...finalRoster.map((entry) => entry.totalValue))).length > 1
+    )) {
+      bonus = totalCost;
+      title = 'Ничья';
+      subtitle = 'Лидеры набрали одинаковую сумму. Взнос возвращён.';
     } else if (format === '2v2') {
-      const teamAScore = finalRoster
-        .filter((p) => p.team === 'A')
-        .reduce((s, p) => s + (mode === 'terminal' ? p.lastDropValue : p.totalValue), 0);
-      const teamBScore = finalRoster
-        .filter((p) => p.team === 'B')
-        .reduce((s, p) => s + (mode === 'terminal' ? p.lastDropValue : p.totalValue), 0);
+      const teamScore = (team: BattleParticipant['team']) => {
+        const members = finalRoster.filter((p) => p.team === team);
+        const scores = members.map((p) => participantScore(p, mode));
+        return mode === 'clutch' ? Math.max(...scores) : scores.reduce((sum, score) => sum + score, 0);
+      };
+      const teamAScore = teamScore('A');
+      const teamBScore = teamScore('B');
 
       playerWon = mode === 'reverse' ? teamAScore <= teamBScore : teamAScore >= teamBScore;
       if (playerWon) {
         const rewardItems = [...finalRoster[0].drops, ...(finalRoster[2]?.drops || [])];
-        onAddItems(rewardItems);
+        items = rewardItems;
         const wonVal = rewardItems.reduce((s, i) => s + i.price, 0);
         title = 'Победа вашей команды (2v2)';
         subtitle = `Получено ${rewardItems.length} предм. на сумму $${wonVal.toFixed(2)}`;
@@ -333,7 +503,7 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
       const scores = finalRoster.map((p) => ({
         id: p.id,
         name: p.name,
-        metric: mode === 'terminal' ? p.lastDropValue : p.totalValue,
+        metric: participantScore(p, mode),
       }));
       const sorted = [...scores].sort((a, b) =>
         mode === 'reverse' ? a.metric - b.metric : b.metric - a.metric
@@ -342,7 +512,7 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
       playerWon = winner.id === 'player';
 
       if (playerWon) {
-        onAddItems(allBattleDrops);
+        items = allBattleDrops;
         title = 'Победа в Битве Кейсов!';
         subtitle = `Вы забрали все ${allBattleDrops.length} скинов на сумму $${totalPoolValue.toFixed(2)}`;
       } else {
@@ -351,12 +521,183 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
       }
     }
 
-    playDropSound(playerWon);
-    setIsRunning(false);
-    setBattleFinished(true);
-    setWinnerSummary({ playerWon, title, subtitle });
-    if (onBattlePlayed) onBattlePlayed(playerWon);
+    return { playerWon, title, subtitle, items, bonus, finalRoster };
   };
+
+  const openSaved = (entry: BattleScenario, record?: BattleRecord) => {
+    const cases = entry.caseIds.map((id) => CS2_CASES.find((container) => container.id === id));
+    if (cases.some((container) => !container)) {
+      onNotify('Кейс недоступен', 'В каталоге отсутствует кейс из этой записи.', 'warning');
+      return;
+    }
+    setSelectedCases(cases.filter((container): container is CaseContainer => container !== undefined));
+    setFormat(entry.format);
+    setMode(entry.mode);
+    setFastBattle(entry.fast);
+    setRoomHost(null);
+    setScenarioName(record ? '' : entry.name);
+    setParticipants(record?.participants ?? []);
+    setWinnerSummary(record ? { ...record.summary, ruleExplanation: record.ruleExplanation } : null);
+    setBattleFinished(Boolean(record));
+    setStage('review');
+  };
+
+  if (stage === 'lobby') {
+    const min = minimumPrice.trim() ? Number(minimumPrice.replace(',', '.')) : 0;
+    const max = maximumPrice.trim() ? Number(maximumPrice.replace(',', '.')) : Infinity;
+    const activeRooms = hidePremiumSlot ? botRooms.slice(0, -1) : botRooms;
+    const rooms = activeRooms.map((room, index) => ({ ...room, index })).filter(({ format, cost, cases }) =>
+      cost >= min && cost <= max &&
+      (roomFormat === null || format === roomFormat) &&
+      (roomRounds === null || cases.length === roomRounds)
+    ).sort((first, second) => priceAscending ? first.cost - second.cost : second.cost - first.cost);
+    const showFilterChoices = <T extends string | number>(
+      label: string,
+      choices: T[],
+      selected: T | null,
+      onSelect: (choice: T | null) => void
+    ) => (
+      <View style={styles.filterGroup}>
+        <Text style={[styles.label, { color: theme.textSecondary }]}>{label}</Text>
+        <View style={styles.filterChips}>
+          {[null, ...choices].map((choice) => (
+            <TouchableOpacity
+              key={String(choice)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: choice === selected }}
+              onPress={() => onSelect(choice)}
+              style={[styles.filterChip, {
+                backgroundColor: theme.surfaceBg,
+                borderColor: choice === selected ? theme.accent : theme.cardBorder,
+              }]}
+            >
+              <Text style={{ color: choice === selected ? theme.textPrimary : theme.textSecondary, fontSize: 12 }}>
+                {choice ?? 'Все'}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+    );
+    return (
+      <View style={styles.container}>
+        <View style={[styles.headerCard, { backgroundColor: theme.cardBg, borderColor: theme.cardBorder }]}>
+          <TouchableOpacity style={styles.backBtn} onPress={onBack}>
+            <Ionicons name="arrow-back" size={16} color={theme.textPrimary} />
+            <Text style={[styles.backBtnText, { color: theme.textPrimary }]}>Игры</Text>
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>Битва кейсов</Text>
+        </View>
+        <View style={styles.lobbyToolbar}>
+          <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>Открытые комнаты</Text>
+          <TouchableOpacity style={[styles.startBtn, styles.joinButton]} onPress={() => {
+            setSelectedCases([]);
+            setRoomHost(null);
+            setParticipants([]);
+            setStage('setup');
+          }}>
+            <Ionicons name="add" size={20} color="#FFFFFF" />
+            <Text style={styles.startBtnText}>Создать битву</Text>
+          </TouchableOpacity>
+        </View>
+        {history[0] && !archiveOpen && (
+          <TouchableOpacity style={styles.filterChip} onPress={() => openSaved(history[0], history[0])}>
+            <Text style={{ color: theme.textPrimary }}>Итоги последней битвы ›</Text>
+          </TouchableOpacity>
+        )}
+        <TouchableOpacity style={styles.filterChip} onPress={() => setArchiveOpen((open) => !open)}>
+          <Text style={{ color: theme.textPrimary }}>{archiveOpen ? 'Скрыть архив' : 'История и сценарии'}</Text>
+        </TouchableOpacity>
+        {archiveOpen && (
+          <View style={{ gap: 8, marginVertical: 12 }}>
+            <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>История битв</Text>
+            {history.length === 0 && <Text style={{ color: theme.textSecondary }}>История пока пуста</Text>}
+            {history.map((record) => (
+              <TouchableOpacity key={record.id} onPress={() => openSaved(record, record)} style={styles.filterChip}>
+                <Text style={{ color: theme.textPrimary }}>{record.summary.title}</Text>
+                <Text style={{ color: theme.textSecondary }}>
+                  {new Date(record.date).toLocaleString('ru-RU')} · {record.format} · {record.caseIds.length} раундов · ${record.cost.toFixed(2)}
+                </Text>
+              </TouchableOpacity>
+            ))}
+            <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>Мои сценарии</Text>
+            {scenarios.map((scenario) => (
+              <TouchableOpacity key={scenario.name} onPress={() => openSaved(scenario)} style={styles.filterChip}>
+                <Text style={{ color: theme.textPrimary }}>{scenario.name} · {scenario.format} · {scenario.caseIds.length} раундов</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+        <View style={wideLobby && styles.wideLobby}>
+        <View style={wideLobby && styles.wideFilters}>
+        <Text style={[styles.label, { color: theme.textSecondary }]}>ЦЕНА ВХОДА</Text>
+        <View style={styles.priceFilters}>
+          <TextInput accessibilityLabel="Минимальная цена входа" placeholder="От $" placeholderTextColor={theme.textSecondary} keyboardType="decimal-pad" value={minimumPrice} onChangeText={setMinimumPrice} style={[styles.priceInput, { color: theme.textPrimary, borderColor: theme.cardBorder, backgroundColor: theme.surfaceBg }]} />
+          <TextInput accessibilityLabel="Максимальная цена входа" placeholder="До $" placeholderTextColor={theme.textSecondary} keyboardType="decimal-pad" value={maximumPrice} onChangeText={setMaximumPrice} style={[styles.priceInput, { color: theme.textPrimary, borderColor: theme.cardBorder, backgroundColor: theme.surfaceBg }]} />
+        </View>
+        {showFilterChoices('Формат', ROOM_FORMATS, roomFormat, setRoomFormat)}
+        {showFilterChoices('Число раундов', [...new Set([...activeRooms.map((room) => room.cases.length), ...(roomRounds === null ? [] : [roomRounds])])].sort((a, b) => a - b), roomRounds, setRoomRounds)}
+        </View>
+        <View style={wideLobby && styles.wideRooms}>
+        <View style={[styles.rowBetween, styles.roomListHeader]}>
+          <Text style={{ color: theme.textSecondary }}>Найдено: {rooms.length}</Text>
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() => setPriceAscending((value) => !value)}
+            style={[styles.filterChip, { backgroundColor: theme.surfaceBg, borderColor: theme.cardBorder }]}
+          >
+            <Text style={{ color: theme.textPrimary }}>{priceAscending ? 'Сначала дешевле' : 'Сначала дороже'}</Text>
+          </TouchableOpacity>
+        </View>
+        {rooms.length === 0 && (
+          <Text style={[styles.modeDesc, { color: theme.textSecondary }]}>По этим фильтрам нет открытых битв</Text>
+        )}
+        {rooms.map((room) => {
+          const { index, cases, cost } = room;
+          const rule = BATTLE_MODES.find((option) => option.id === room.mode)?.title;
+          return (
+            <View key={index} style={[styles.configCard, { backgroundColor: theme.cardBg, borderColor: theme.cardBorder }]}>
+              <View style={styles.rowBetween}>
+                <View>
+                  <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>{room.host} · бот</Text>
+                  <Text style={{ color: theme.textSecondary, fontSize: 12 }}>{room.format} · {rule} · Раунды: {cases.length}</Text>
+                </View>
+                <Text style={{ color: theme.textSecondary, fontSize: 12 }}>Свободное место</Text>
+              </View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                {cases.filter((container, slot) => cases.indexOf(container) === slot).map((container) => (
+                  <View key={container.id} style={[styles.roomCase, { backgroundColor: theme.surfaceBg }]}>
+                    <CatalogImage image={container.image} label={container.name} style={styles.caseSlotImg} resizeMode="contain" />
+                    <Text style={{ color: theme.textSecondary, fontSize: 11 }}>×{cases.filter((item) => item === container).length}</Text>
+                  </View>
+                ))}
+              </ScrollView>
+              <View style={styles.rowBetween}>
+              <Text style={styles.pScore}>${cost.toFixed(2)}</Text>
+              <TouchableOpacity
+                style={[styles.startBtn, styles.joinButton]}
+                onPress={() => {
+                  playClickSound();
+                  setParticipants([]);
+                  setRoomHost(room.host);
+                  setFormat(room.format);
+                  setMode(room.mode);
+                  setFastBattle(defaultFastSpin);
+                  setSelectedCases(cases);
+                  setStage('review');
+                }}
+              >
+                <Text style={styles.startBtnText}>Войти</Text>
+              </TouchableOpacity>
+              </View>
+            </View>
+          );
+        })}
+        </View>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -370,21 +711,28 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
         <TouchableOpacity
           style={[styles.backBtn, { backgroundColor: theme.surfaceBg }]}
           disabled={isRunning}
-          onPress={onBack}
+          onPress={() => {
+            setParticipants([]);
+            setBattleFinished(false);
+            setStage(stage === 'review' ? 'setup' : 'lobby');
+          }}
         >
           <Ionicons name="arrow-back" size={16} color={theme.textPrimary} />
-          <Text style={[styles.backBtnText, { color: theme.textPrimary }]}>Игры</Text>
+          <Text style={[styles.backBtnText, { color: theme.textPrimary }]}>{stage === 'review' ? 'Режим' : 'Лобби'}</Text>
         </TouchableOpacity>
 
         <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>
-          Битва Кейсов
+          {stage === 'setup' ? 'Создание битвы' : 'Битва кейсов'}
         </Text>
 
-        <TouchableOpacity
+        {!isRunning && <TouchableOpacity
           style={[
             styles.fastBtn,
             { backgroundColor: fastBattle ? '#EAB308' : theme.surfaceBg },
           ]}
+          disabled={isRunning}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: fastBattle, disabled: isRunning }}
           onPress={() => {
             playClickSound();
             setFastBattle((v) => !v);
@@ -403,17 +751,17 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
           >
             Быстро
           </Text>
-        </TouchableOpacity>
+        </TouchableOpacity>}
       </View>
 
       {/* Configuration Panel */}
-      <View
+      {!isRunning && !battleFinished && <View
         style={[
           styles.configCard,
           { backgroundColor: theme.cardBg, borderColor: theme.cardBorder },
         ]}
       >
-        {/* Mode Segmented Control */}
+        {stage === 'setup' ? (<>
         <Text style={[styles.label, { color: theme.textSecondary }]}>РЕЖИМ ИГРЫ</Text>
         <View style={[styles.segmentedRow, { backgroundColor: theme.surfaceBg }]}>
           {BATTLE_MODES.map((m) => {
@@ -484,15 +832,37 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
           </View>
         </View>
 
+        <TouchableOpacity
+          accessibilityRole="switch"
+          accessibilityState={{ checked: reduceMotion }}
+          style={[styles.rowBetween, { paddingVertical: 12 }]}
+          onPress={() => setReduceMotion((value) => !value)}
+        >
+          <Text style={{ color: theme.textPrimary }}>Уменьшить движение</Text>
+          <Text style={{ color: theme.textSecondary }}>{reduceMotion ? 'Вкл.' : 'Выкл.'}</Text>
+        </TouchableOpacity>
+        {selectedCases.length > 0 && (
+          <Text style={[styles.modeDesc, { color: theme.textSecondary }]}>
+            В черновике: {selectedCases.length} из 50 кейсов · ${totalCost.toFixed(2)}
+          </Text>
+        )}
+        <TouchableOpacity style={styles.startBtn} onPress={() => setCasePickerOpen(true)}>
+          <Text style={styles.startBtnText}>Далее · выбрать кейсы</Text>
+          <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
+        </TouchableOpacity>
+        </>) : (<>
+        <Text style={[styles.modeDesc, { color: theme.textSecondary }]}>
+          {format} · {activeModeInfo.title}
+        </Text>
         {/* Cases Lineup */}
         <View style={[styles.rowBetween, { marginTop: 14, marginBottom: 8 }]}>
           <Text style={[styles.label, { color: theme.textSecondary, marginBottom: 0 }]}>
             КЕЙСЫ В БИТВЕ ({selectedCases.length}/50)
           </Text>
           <View style={{ flexDirection: 'row', gap: 6 }}>
-            {selectedCases.length > 1 && !isRunning && (
+            {selectedCases.length > 0 && !isRunning && (
               <TouchableOpacity
-                onPress={() => setSelectedCases([selectedCases[0]])}
+                onPress={() => setSelectedCases([])}
                 style={[styles.clearCasesBtn, { backgroundColor: theme.surfaceBg }]}
               >
                 <Ionicons name="trash-outline" size={13} color={theme.textMuted} />
@@ -505,7 +875,7 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
               style={styles.addCaseTriggerBtn}
             >
               <Ionicons name="add" size={15} color="#FFFFFF" />
-              <Text style={styles.addCaseTriggerText}>Добавить (+1,+5,+10)</Text>
+              <Text style={styles.addCaseTriggerText}>Изменить состав</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -545,9 +915,9 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
 
         {/* Start Button */}
         <TouchableOpacity
-          disabled={isRunning}
+          disabled={isRunning || selectedCases.length === 0}
           onPress={startBattle}
-          style={[styles.startBtn, isRunning && { opacity: 0.6 }]}
+          style={[styles.startBtn, (isRunning || selectedCases.length === 0) && { opacity: 0.6 }]}
         >
           <MaterialCommunityIcons name="sword-cross" size={17} color="#FFFFFF" />
           <Text style={styles.startBtnText}>
@@ -556,10 +926,10 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
               : `НАЧАТЬ БИТВУ • $${totalCost.toFixed(2)}`}
           </Text>
         </TouchableOpacity>
-      </View>
+        </>)}
+      </View>}
 
-      {/* Live Battle Results */}
-      {participants.length > 0 && (
+      {stage === 'review' && participants.length > 0 && (
         <View
           style={[
             styles.configCard,
@@ -587,11 +957,32 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
               <Text style={[styles.resultBannerSub, { color: theme.textSecondary }]}>
                 {winnerSummary.subtitle}
               </Text>
+              <Text style={[styles.resultBannerSub, { color: theme.textSecondary }]}>
+                {winnerSummary.ruleExplanation ?? (mode === 'terminal' ? 'Решил последний кейс.' :
+                  mode === 'reverse' ? 'Решила наименьшая сумма дропов.' :
+                    mode === 'shared' ? 'Действовало правило общего банка.' :
+                      'Решила наибольшая сумма дропов.')}
+              </Text>
             </View>
           )}
 
-          {participants.map((p) => {
-            const score = mode === 'terminal' ? p.lastDropValue : p.totalValue;
+          {isRunning && (
+            <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: selectedCases.length, now: currentRound + 1 }}>
+              <Text style={[styles.roundLabel, { color: theme.textPrimary }]}>
+                Раунд {currentRound + 1} из {selectedCases.length} · {selectedCases[currentRound]?.name}
+              </Text>
+              <View style={[styles.roundTrack, { backgroundColor: theme.surfaceBg }]}>
+                <View style={{
+                  height: '100%',
+                  width: `${((currentRound + 1) / selectedCases.length) * 100}%`,
+                  backgroundColor: theme.accent,
+                }} />
+              </View>
+            </View>
+          )}
+          {isRunning && participants.map((p, participantIndex) => {
+            const score = participantScore(p, mode);
+            const roundDrop = p.drops[currentRound];
             return (
               <View
                 key={p.id}
@@ -607,63 +998,73 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
                   <Text style={[styles.pName, { color: theme.textPrimary }]}>
                     {p.name}
                   </Text>
-                  <Text style={styles.pScore}>${score.toFixed(2)}</Text>
+                  <View style={styles.scoreBlock}>
+                    <Text style={{ color: theme.textSecondary, fontSize: 11 }}>
+                      {mode === 'terminal' ? 'Последний дроп' : mode === 'clutch' ? 'Лучший дроп' : 'Сумма дропов'}
+                    </Text>
+                    <Text style={styles.pScore}>${score.toFixed(2)}</Text>
+                  </View>
                 </View>
 
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  style={{ marginTop: 8 }}
-                >
-                  {p.drops.map((d, dIdx) => {
-                    const r = RARITIES[d.rarity] || RARITIES.milspec;
-                    return (
-                      <View
-                        key={`${d.instanceId}_${dIdx}`}
-                        style={[
-                          styles.dropMiniTile,
-                          {
-                            backgroundColor: theme.cardBg,
-                            borderColor: theme.cardBorder,
-                          },
-                        ]}
-                      >
-                        <CatalogImage
-                          image={d.image} label={d.name}
-                          style={styles.dropMiniImg}
-                          resizeMode="contain"
-                        />
-                        <Text
-                          numberOfLines={1}
-                          style={[styles.dropMiniTitle, { color: theme.textPrimary }]}
-                        >
-                          {d.name}
-                        </Text>
-                        <Text style={styles.dropMiniPrice}>${d.price.toFixed(2)}</Text>
-                        <View style={[styles.miniRarityBar, { backgroundColor: r.color }]} />
-                      </View>
-                    );
-                  })}
-
-                  {isRunning && p.drops.length < selectedCases.length && (
-                    <Animated.View
-                      style={[
-                        styles.dropMiniPlaceholder,
-                        { borderColor: theme.cardBorder, opacity: spinPulse },
-                      ]}
-                    >
-                      <Text style={{ color: theme.textMuted, fontSize: 10 }}>...</Text>
+                {isRunning && reels[participantIndex] && (
+                  <View
+                    onLayout={(event) => setReelWidth(event.nativeEvent.layout.width)}
+                    style={[styles.reelWindow, { backgroundColor: theme.cardBg }]}
+                  >
+                    <Animated.View style={[styles.reelTrack, { transform: [{ translateX: reelTranslation }] }]}>
+                      {reels[participantIndex].map((item, index) => (
+                        <View key={item.instanceId + index} style={[styles.reelTile, { width: reelTileWidth, borderBottomColor: RARITIES[item.rarity]?.color || theme.cardBorder }, roundDrop && index === 8 && { backgroundColor: theme.surfaceBg, borderWidth: 2, borderColor: theme.accent }]}>
+                          <CatalogImage image={item.image} label={item.name} style={styles.reelImage} resizeMode="contain" />
+                        </View>
+                      ))}
                     </Animated.View>
-                  )}
-                </ScrollView>
+                    <View pointerEvents="none" style={[styles.reelMarker, { left: reelWidth / 2 - 2, backgroundColor: theme.accent }]} />
+                  </View>
+                )}
+
+                {roundDrop && (
+                  <Animated.View style={[styles.roundDrop, { opacity: reveal }]}>
+                    {reduceMotion && <CatalogImage image={roundDrop.image} label={roundDrop.name} style={styles.caseSlotImg} resizeMode="contain" />}
+                    <Text style={{ color: theme.textPrimary, flex: 1 }}>{roundDrop.name}</Text>
+                    <Text style={styles.pScore}>${roundDrop.price.toFixed(2)}</Text>
+                  </Animated.View>
+                )}
               </View>
             );
           })}
+          {battleFinished && (
+            <View style={styles.resultHistory}>
+              <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>Дроп по раундам</Text>
+                {selectedCases.map((container, index) => (
+                  <View key={container.id + index} style={[styles.resultRoundCard, { borderColor: theme.cardBorder }]}>
+                    <View style={[styles.resultRoundHeader, { backgroundColor: theme.surfaceBg }]}>
+                      <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>Раунд {index + 1}</Text>
+                      <Text style={{ color: theme.textSecondary, flexShrink: 1 }}>{container.name}</Text>
+                    </View>
+                    {participants.map((participant) => {
+                      const drop = participant.drops[index];
+                      return (
+                        <View key={participant.id} style={[styles.resultDropRow, { borderTopColor: theme.cardBorder }]}>
+                          <View style={[styles.resultThumb, { backgroundColor: theme.surfaceBg, borderBottomColor: RARITIES[drop.rarity]?.color || theme.cardBorder }]}>
+                            <CatalogImage image={drop.image} label={drop.name} style={styles.resultImage} resizeMode="contain" />
+                          </View>
+                          <View style={styles.resultDropDetails}>
+                            <Text style={{ color: theme.textSecondary, fontSize: 11 }}>{participant.name}</Text>
+                            <Text style={{ color: theme.textPrimary, fontSize: 13, fontWeight: '600' }}>{drop.name}</Text>
+                          </View>
+                          <Text style={[styles.resultPrice, { color: theme.textPrimary }]}>${drop.price.toFixed(2)}</Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                ))}
+            </View>
+          )}
         </View>
       )}
 
       {/* Clean Case Picker Modal */}
-      <Modal visible={casePickerOpen} transparent animationType="fade">
+      <Modal visible={casePickerOpen} transparent animationType="fade" onRequestClose={() => setCasePickerOpen(false)}>
         <View style={styles.modalBackdrop}>
           <View
             style={[
@@ -673,14 +1074,14 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
           >
             <View style={styles.rowBetween}>
               <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>
-                Выберите кейс для битвы
+                Выберите кейсы
               </Text>
               <TouchableOpacity onPress={() => setCasePickerOpen(false)}>
                 <Ionicons name="close" size={22} color={theme.textSecondary} />
               </TouchableOpacity>
             </View>
 
-            <ScrollView style={{ maxHeight: 380, marginTop: 12 }}>
+            <ScrollView style={{ flexShrink: 1, maxHeight: 420, marginTop: 12 }}>
               <View style={styles.pickerGrid}>
                 {CS2_CASES.map((c) => (
                   <View
@@ -689,7 +1090,7 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
                       styles.pickerCaseCard,
                       {
                         backgroundColor: theme.surfaceBg,
-                        borderColor: theme.cardBorder,
+                        borderColor: caseCounts.has(c.id) ? theme.accent : theme.cardBorder,
                       },
                     ]}
                   >
@@ -699,7 +1100,7 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
                       resizeMode="contain"
                     />
                     <Text
-                      numberOfLines={1}
+                      numberOfLines={2}
                       style={[styles.caseSlotName, { color: theme.textPrimary }]}
                     >
                       {c.name.replace('Кейс ', '')}
@@ -708,22 +1109,21 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
 
                     <View style={styles.pickerQuickRow}>
                       <TouchableOpacity
-                        onPress={() => handleAddCase(c, 1)}
-                        style={[styles.pickerQuickBtn, { backgroundColor: '#16A34A' }]}
+                        accessibilityLabel={`Убрать один кейс: ${c.name}`}
+                        disabled={!caseCounts.has(c.id)}
+                        onPress={() => handleRemoveCase(selectedCases.map(({ id }) => id).lastIndexOf(c.id))}
+                        style={[styles.pickerQuickBtn, { backgroundColor: theme.cardBg, opacity: caseCounts.has(c.id) ? 1 : 0.4 }]}
                       >
-                        <Text style={styles.pickerQuickBtnText}>+1</Text>
+                        <Text style={[styles.pickerQuickBtnText, { color: theme.textPrimary }]}>−</Text>
                       </TouchableOpacity>
+                      <Text style={[styles.pickerQuantity, { color: theme.textPrimary }]}>{caseCounts.get(c.id) ?? 0}</Text>
                       <TouchableOpacity
-                        onPress={() => handleAddCase(c, 5)}
-                        style={[styles.pickerQuickBtn, { backgroundColor: '#2563EB' }]}
+                        accessibilityLabel={`Добавить один кейс: ${c.name}`}
+                        disabled={selectedCases.length >= 50}
+                        onPress={() => handleAddCase(c)}
+                        style={[styles.pickerQuickBtn, { backgroundColor: '#16A34A', opacity: selectedCases.length >= 50 ? 0.4 : 1 }]}
                       >
-                        <Text style={styles.pickerQuickBtnText}>+5</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={() => handleAddCase(c, 10)}
-                        style={[styles.pickerQuickBtn, { backgroundColor: '#7C3AED' }]}
-                      >
-                        <Text style={styles.pickerQuickBtnText}>+10</Text>
+                        <Text style={styles.pickerQuickBtnText}>+</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -731,12 +1131,20 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
               </View>
             </ScrollView>
 
+            <View style={[styles.rowBetween, styles.pickerSummary, { borderTopColor: theme.cardBorder }]}>
+              <Text style={{ color: theme.textSecondary }}>Выбрано {selectedCases.length} из 50</Text>
+              <Text style={[styles.headerTitle, { color: theme.textPrimary }]}>Итого ${totalCost.toFixed(2)}</Text>
+            </View>
             <TouchableOpacity
-              onPress={() => setCasePickerOpen(false)}
-              style={styles.pickerDoneBtn}
+              disabled={selectedCases.length === 0}
+              onPress={() => {
+                setCasePickerOpen(false);
+                setStage('review');
+              }}
+              style={[styles.pickerDoneBtn, selectedCases.length === 0 && { opacity: 0.5 }]}
             >
               <Text style={styles.pickerDoneBtnText}>
-                ГОТОВО (ВЫБРАНО {selectedCases.length}/50)
+                Готово
               </Text>
             </TouchableOpacity>
           </View>
@@ -747,6 +1155,69 @@ export const CaseBattleArena: React.FC<CaseBattleArenaProps> = ({
 };
 
 const styles = StyleSheet.create({
+  wideLobby: { flexDirection: 'row', gap: 20, marginTop: 12, alignItems: 'flex-start' },
+  wideFilters: { width: 235 },
+  wideRooms: { flex: 1, minWidth: 0 },
+  filterGroup: { marginBottom: 9 },
+  filterChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  filterChip: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7 },
+  roomListHeader: { marginBottom: 12 },
+  roundDrop: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
+  resultHistory: { gap: 12 },
+  resultRoundCard: { borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
+  resultRoundHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: 12 },
+  resultDropRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  resultThumb: { width: 60, height: 42, borderRadius: 6, borderBottomWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  resultImage: { width: 54, height: 38 },
+  resultDropDetails: { flex: 1, gap: 3 },
+  resultPrice: { fontSize: 13, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  roundLabel: { fontSize: 13, fontWeight: '700', marginBottom: 6 },
+  roundTrack: { height: 4, borderRadius: 2, overflow: 'hidden', marginBottom: 14 },
+  scoreBlock: { alignItems: 'flex-end', gap: 2 },
+  lobbyToolbar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 14,
+  },
+  roomCase: {
+    alignItems: 'center',
+    marginRight: 6,
+    marginVertical: 10,
+    padding: 4,
+    borderRadius: 8,
+  },
+  reelWindow: {
+    width: '100%',
+    maxWidth: 660,
+    alignSelf: 'center',
+    height: 114,
+    overflow: 'hidden',
+    borderRadius: 8,
+    marginTop: 10,
+  },
+  reelTrack: { flexDirection: 'row' },
+  reelTile: { height: 114, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3 },
+  reelImage: { width: '94%', height: 97 },
+  reelMarker: { position: 'absolute', top: 0, width: 4, height: 11, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 },
+  priceFilters: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 12,
+  },
+  priceInput: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    minHeight: 40,
+  },
+  joinButton: {
+    marginTop: 0,
+    paddingHorizontal: 16,
+  },
   container: {
     paddingBottom: 24,
   },
@@ -920,7 +1391,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   dropMiniTile: {
-    width: 92,
+    width: 132,
     borderRadius: 10,
     borderWidth: 1,
     padding: 6,
@@ -928,8 +1399,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dropMiniImg: {
-    width: 64,
-    height: 44,
+    width: 116,
+    height: 76,
   },
   dropMiniTitle: {
     fontSize: 10,
@@ -965,6 +1436,7 @@ const styles = StyleSheet.create({
   },
   modalSheet: {
     width: '100%',
+    maxHeight: '100%',
     maxWidth: 420,
     borderRadius: 16,
     borderWidth: 1,
@@ -984,6 +1456,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   pickerQuickRow: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: 4,
     marginTop: 6,
@@ -991,13 +1464,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pickerQuickBtn: {
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 5,
+    minWidth: 38,
+    minHeight: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 8,
   },
   pickerQuickBtnText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: 18,
     fontWeight: '900',
   },
   pickerDoneBtn: {
@@ -1007,6 +1482,8 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     alignItems: 'center',
   },
+  pickerQuantity: { minWidth: 24, textAlign: 'center', fontWeight: '700' },
+  pickerSummary: { paddingTop: 12, marginTop: 8, borderTopWidth: StyleSheet.hairlineWidth },
   pickerDoneBtnText: {
     color: '#FFFFFF',
     fontSize: 12,

@@ -1,19 +1,8 @@
 import { CatalogImage } from "./src/components/CatalogImage";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  Platform,
-  SafeAreaView,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { ActivityIndicator, FlatList, Platform, SafeAreaView, ScrollView, StatusBar, StyleSheet, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Text, TextInput, TypographyReady } from './src/components/typography';
+import { useFonts } from 'expo-font';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -108,6 +97,17 @@ function readOpeningStats(saved: unknown): OpeningStats {
 type BottomNavTab = 'cases' | 'inventory' | 'minigames' | 'quests' | 'profile' | 'settings';
 
 export default function App() {
+  const [loaded, error] = useFonts({
+    'Inter-Regular': require('./assets/fonts/Inter_400Regular.ttf'),
+    'Inter-SemiBold': require('./assets/fonts/Inter_600SemiBold.ttf'),
+    'Inter-Bold': require('./assets/fonts/Inter_700Bold.ttf'),
+    'Inter-ExtraBold': require('./assets/fonts/Inter_800ExtraBold.ttf'),
+  });
+  if (!loaded && !error) return <View style={{ flex: 1, backgroundColor: '#F1F3ED' }} />;
+  return <TypographyReady.Provider value={loaded}><Simulator /></TypographyReady.Provider>;
+}
+
+function Simulator() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [balance, setBalance] = useState<number>(25.0);
   const [qaCreditsClaimed, setQaCreditsClaimed] = useState(false);

@@ -1,14 +1,7 @@
 import { CatalogImage } from "./CatalogImage";
 import React, { memo, useState } from 'react';
-import {
-  Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { Modal, ScrollView, StyleSheet, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { Text } from './typography';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { InventoryItem, RARITIES, RarityKey, SkinTemplate, ThemeMode } from '../types/cs2';
 import { playClickSound, playStickerApplySound, playStickerScrapeSound } from '../utils/soundManager';

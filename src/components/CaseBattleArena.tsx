@@ -1,17 +1,7 @@
 import { CatalogImage, prepareCatalogImages } from './CatalogImage';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Animated,
-  Easing,
-  Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { Animated, Easing, Modal, ScrollView, StyleSheet, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Text, TextInput } from './typography';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import {
   CaseBattleFormat,

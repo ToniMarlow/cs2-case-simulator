@@ -1,5 +1,6 @@
 import React, { memo, useState } from 'react';
-import { Image, ImageProps, ImageStyle, Platform, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Image, ImageProps, ImageStyle, Platform, StyleSheet, View, ViewStyle } from 'react-native';
+import { Text } from './typography';
 import { Asset } from 'expo-asset';
 import { localImages } from '../data/localImages';
 

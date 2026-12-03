@@ -1,16 +1,7 @@
 import { CatalogImage, prepareCatalogImages } from "./CatalogImage";
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import {
-  Animated,
-  useWindowDimensions,
-  Easing,
-  Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Animated, useWindowDimensions, Easing, Modal, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from './typography';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import {
   AutoSellThreshold,

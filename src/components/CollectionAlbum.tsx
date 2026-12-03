@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { FlatList, Modal, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput } from './typography';
 import { INITIAL_CASES, getCaseDropRates } from '../data/cs2Database';
 import { CaseContainer, InventoryItem, RARITIES, SkinTemplate, ThemeMode } from '../types/cs2';
 import { CatalogImage } from './CatalogImage';
